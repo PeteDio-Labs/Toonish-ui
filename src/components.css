@@ -775,8 +775,8 @@
   }
 
   /* 8e2. Case list: one scannable row per scored item, with the full detail behind a tap. Native `<details>`, no script.
-     The chevron, the hover and open tint and the two-tone focus ring are shared (`toon-chev`, `.toon-disclosure-sum`
-     rules below) so a log or split list can reuse them. The chevron states open and closed, so colour is never the only cue. */
+     The chevron is shared (`toon-chev`) so a log or split list can reuse it. The hover and open tint and the two-tone
+     focus ring are written for `toon-case-sum` below. The chevron states open and closed, so colour is never the only cue. */
   .toon-chev {
     display: block; width: 10px; height: 10px; justify-self: end; margin-top: -4px; border-right: 2.5px solid var(--color-toon-ink); border-bottom: 2.5px solid var(--color-toon-ink);
     transform: rotate(45deg); transition: transform var(--toon-duration-fast) var(--ease-bounce);

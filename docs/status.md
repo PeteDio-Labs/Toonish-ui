@@ -7,7 +7,7 @@ This page lists every component group, the version that added it, and the rules 
 | Level | Meaning |
 |---|---|
 | Stable | Names and markup change only in a minor release while the version is `0.x`, with a changelog note. |
-| Recent | Added in the last three releases. Stable in intent, but expect small option changes. |
+| Recent | Added within the last few releases, as marked in the table. Stable in intent, but expect small option changes. |
 
 ## Components
 
