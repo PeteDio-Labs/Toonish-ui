@@ -1139,6 +1139,68 @@ export const segmented = (o: SegmentedOptions): string => {
   return `<div class="toon-seg${o.cls ? ' ' + esc(o.cls) : ''}" role="group" aria-label="${esc(o.label.trim())}">${btns}</div>`;
 };
 
+/** The tones of a case row's score and status chip. */
+export type CaseTone = 'blue' | 'red' | 'yellow' | 'violet' | 'mist';
+const CASE_TONES: readonly CaseTone[] = ['blue', 'red', 'yellow', 'violet', 'mist'];
+
+export interface CaseDetail {
+  /** The label, such as "Stated cause". Required. */
+  term: string;
+  /** One sentence per point. Required, at least one. A single point is written as a bare `dd`; more become a list. */
+  points: string[];
+  /** Marks an open item: a dot and a text colour on the term. */
+  flag?: boolean;
+}
+
+export interface CaseItem {
+  name: string;
+  /** The large figure, such as "1%". */
+  score: string;
+  /** Mono caps, such as "NOV 12-13 · GLOBAL". */
+  when?: string;
+  /** The words on the chip. The chip always carries words, so colour is never the only cue. */
+  status?: string;
+  tone?: CaseTone;
+  /** One plain sentence. Required. */
+  line: string;
+  detail?: CaseDetail[];
+  open?: boolean;
+}
+
+export interface CaseListOptions {
+  /** The accessible name of the list. Required. */
+  label: string;
+  items: CaseItem[];
+}
+
+/**
+ * A list of scored items. Each row is a native `<details>`: name, score, chevron, a meta row and one sentence, and the full
+ * detail opens on tap. It needs no script. Throws on a blank label, name, score or line, an unknown tone, or a detail with
+ * no term or points.
+ */
+export const caseList = (o: CaseListOptions): string => {
+  if (!o.label?.trim()) throw new Error('caseList: label is required');
+  if (!Array.isArray(o.items) || !o.items.length) throw new Error('caseList: at least one item is required');
+  const rows = o.items.map((i) => {
+    if (!i.name?.trim()) throw new Error('caseList: each item needs a name');
+    if (!i.score?.trim()) throw new Error(`caseList: "${i.name}" needs a score`);
+    if (!i.line?.trim()) throw new Error(`caseList: "${i.name}" needs a line`);
+    const tone = i.tone ?? 'blue';
+    if (!CASE_TONES.includes(tone)) throw new Error(`caseList: unknown tone "${String(tone)}": use one of ${CASE_TONES.join(', ')}`);
+    const meta = i.when?.trim() || i.status?.trim()
+      ? `<span class="toon-case-meta">${i.when?.trim() ? `<span class="toon-case-when">${esc(i.when.trim())}</span>` : ''}${i.status?.trim() ? `<span class="toon-case-chip">${esc(i.status.trim())}</span>` : ''}</span>`
+      : '';
+    const detail = (i.detail ?? []).map((d) => {
+      if (!d.term?.trim()) throw new Error(`caseList: "${i.name}" has a detail with no term`);
+      if (!Array.isArray(d.points) || !d.points.length || d.points.some((p) => !p?.trim())) throw new Error(`caseList: detail "${d.term}" needs at least one non-blank point`);
+      const dd = d.points.length === 1 ? esc(d.points[0]!.trim()) : `<ul>${d.points.map((p) => `<li>${esc(p.trim())}</li>`).join('')}</ul>`;
+      return `<dt${d.flag ? ' class="toon-kv-flag"' : ''}>${esc(d.term.trim())}</dt><dd>${dd}</dd>`;
+    }).join('');
+    return `<li class="toon-case"><details${i.open ? ' open' : ''}><summary class="toon-case-sum toon-case-${tone}"><span class="toon-case-name">${esc(i.name.trim())}</span><span class="toon-case-score">${esc(i.score.trim())}</span><span class="toon-chev" aria-hidden="true"></span>${meta}<span class="toon-case-line">${esc(i.line.trim())}</span></summary>${detail ? `<dl class="toon-kv toon-case-detail">${detail}</dl>` : ''}</details></li>`;
+  }).join('');
+  return `<ul class="toon-case-list" aria-label="${esc(o.label.trim())}">${rows}</ul>`;
+};
+
 export interface ToggleOptions {
   /** The accessible name, which says what "on" means, such as "Authentik: run on cloud". Required. */
   label: string;

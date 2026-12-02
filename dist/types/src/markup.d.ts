@@ -569,6 +569,41 @@ export interface SegmentedOptions {
  * sets `aria-pressed` when the view changes. Exactly one item must be pressed.
  */
 export declare const segmented: (o: SegmentedOptions) => string;
+/** The tones of a case row's score and status chip. */
+export type CaseTone = 'blue' | 'red' | 'yellow' | 'violet' | 'mist';
+export interface CaseDetail {
+    /** The label, such as "Stated cause". Required. */
+    term: string;
+    /** One sentence per point. Required, at least one. A single point is written as a bare `dd`; more become a list. */
+    points: string[];
+    /** Marks an open item: a dot and a text colour on the term. */
+    flag?: boolean;
+}
+export interface CaseItem {
+    name: string;
+    /** The large figure, such as "1%". */
+    score: string;
+    /** Mono caps, such as "NOV 12-13 · GLOBAL". */
+    when?: string;
+    /** The words on the chip. The chip always carries words, so colour is never the only cue. */
+    status?: string;
+    tone?: CaseTone;
+    /** One plain sentence. Required. */
+    line: string;
+    detail?: CaseDetail[];
+    open?: boolean;
+}
+export interface CaseListOptions {
+    /** The accessible name of the list. Required. */
+    label: string;
+    items: CaseItem[];
+}
+/**
+ * A list of scored items. Each row is a native `<details>`: name, score, chevron, a meta row and one sentence, and the full
+ * detail opens on tap. It needs no script. Throws on a blank label, name, score or line, an unknown tone, or a detail with
+ * no term or points.
+ */
+export declare const caseList: (o: CaseListOptions) => string;
 export interface ToggleOptions {
     /** The accessible name, which says what "on" means, such as "Authentik: run on cloud". Required. */
     label: string;

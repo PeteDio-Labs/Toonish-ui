@@ -5,6 +5,18 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-02
+
+### Added
+
+- `caseList()` and `toon-case`: a list of scored items. Each row is a native `<details>` with a name, a score, a status chip, one sentence and a detail list behind a tap. Scores and chips take the tones `blue`, `red`, `yellow`, `violet` and `mist`. Lifted from the Outage Cluster Tracker. Pedro asked for it as a sibling of the proposed `toon-log` and `toon-split`.
+- `toon-chev`: the shared chevron for any `<details>` row. It turns when the row opens, and the turn stops under reduced motion.
+- `docs/status.md`: component status, naming rules, deprecation policy and a theming guide. `docs/README.md` links it.
+
+### Notes
+
+- Pedro set this release as 0.8.6, a patch.
+
 ## [0.8.5] - 2026-12-02
 
 ### Added

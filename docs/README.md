@@ -7,6 +7,7 @@ Toonish is the design system behind [pdlab.dev](https://pdlab.dev). These pages 
 | [Principles](principles.md) | Learn the look and the rules that every component follows. |
 | [Tokens](tokens.md) | Find a colour, font, space, radius, shadow or motion value, and why it has that value. |
 | [Components](components.md) | Pick a component, see its markup helper, its modifiers and its accessibility behaviour. |
+| [Status and policy](status.md) | See each component's status, the naming rules, how to deprecate and how to theme. |
 | [Patterns](patterns.md) | Compose components into a page: the landing page, a case study, a dashboard. |
 | [Build and deploy](build-and-deploy.md) | Learn how tokens become files, how a site consumes the kit and how the site deploys. |
 | [Contributing](../CONTRIBUTING.md) | Change the kit: add a token or component, check it and open a pull request. |
