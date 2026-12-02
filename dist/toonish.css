@@ -4144,7 +4144,11 @@ html[data-motion="off"] {
   :root {
     --toon-icon-stroke: currentColor;
     --toon-icon-sw: 2;
-    --toon-icon-fill: none;
+    --toon-icon-fill-ui: none;
+    --toon-icon-fill-actor: none;
+    --toon-icon-fill-service: none;
+    --toon-icon-fill-secure: none;
+    --toon-icon-fill-alert: none;
     --toon-icon-shadow-display: none;
     --toon-icon-shadow: 1.6px;
     --toon-icon-shadow-color: var(--color-toon-blue);
@@ -4158,6 +4162,21 @@ html[data-motion="off"] {
     height: 1.5rem;
     overflow: visible;
     vertical-align: middle;
+  }
+  .toon-icon[data-tone="ui"] {
+    --toon-icon-fill: var(--toon-icon-fill-ui);
+  }
+  .toon-icon[data-tone="actor"] {
+    --toon-icon-fill: var(--toon-icon-fill-actor);
+  }
+  .toon-icon[data-tone="service"] {
+    --toon-icon-fill: var(--toon-icon-fill-service);
+  }
+  .toon-icon[data-tone="secure"] {
+    --toon-icon-fill: var(--toon-icon-fill-secure);
+  }
+  .toon-icon[data-tone="alert"] {
+    --toon-icon-fill: var(--toon-icon-fill-alert);
   }
   .toon-icon-art {
     fill: none;
@@ -4181,31 +4200,31 @@ html[data-motion="off"] {
   .toon-icon-shadow .toon-icon-body {
     fill: var(--toon-icon-shadow-color);
   }
+  :where([data-icon-theme="line"]) {
+    --toon-icon-stroke: currentColor;
+    --toon-icon-sw: 2;
+    --toon-icon-fill-ui: none;
+    --toon-icon-fill-actor: none;
+    --toon-icon-fill-service: none;
+    --toon-icon-fill-secure: none;
+    --toon-icon-fill-alert: none;
+    --toon-icon-shadow-display: none;
+  }
   :where([data-icon-theme="comic"]) {
     --toon-icon-stroke: var(--color-toon-ink);
     --toon-icon-sw: 2.2;
     --toon-icon-shadow-display: inline;
+    --toon-icon-fill-ui: var(--color-toon-paper);
+    --toon-icon-fill-actor: var(--color-toon-yellow);
+    --toon-icon-fill-service: var(--color-toon-blue);
+    --toon-icon-fill-secure: var(--color-toon-violet);
+    --toon-icon-fill-alert: var(--color-toon-red);
   }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="ui"] {
-    --toon-icon-fill: var(--color-toon-paper);
-  }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="actor"] {
-    --toon-icon-fill: var(--color-toon-yellow);
-  }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="service"] {
-    --toon-icon-fill: var(--color-toon-blue);
-  }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="secure"] {
-    --toon-icon-fill: var(--color-toon-violet);
-  }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="alert"] {
-    --toon-icon-fill: var(--color-toon-red);
-  }
-  .toon-btn .toon-icon {
+  .toon-btn .toon-icon.toon-icon {
     --toon-icon-stroke: currentColor;
     --toon-icon-fill: none;
     --toon-icon-shadow-display: none;
-    --toon-icon-sw: 2.5;
+    --toon-icon-sw: 3.5;
   }
   .toon-diagram {
     margin: 0;
@@ -4379,6 +4398,17 @@ html[data-motion="off"] {
     background: var(--color-toon-ink);
     color: var(--color-toon-paper);
     font-weight: 600;
+  }
+  .toon-flow-to {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
   }
   .toon-flow-arrow {
     color: var(--color-toon-muted);

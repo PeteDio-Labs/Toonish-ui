@@ -1139,7 +1139,7 @@ html[data-motion="off"] { scroll-behavior: auto; }
   :root {
     --toon-icon-stroke: currentColor;
     --toon-icon-sw: 2;
-    --toon-icon-fill: none;
+    --toon-icon-fill-ui: none; --toon-icon-fill-actor: none; --toon-icon-fill-service: none; --toon-icon-fill-secure: none; --toon-icon-fill-alert: none;
     --toon-icon-shadow-display: none;
     --toon-icon-shadow: 1.6px;
     --toon-icon-shadow-color: var(--color-toon-blue);
@@ -1147,21 +1147,24 @@ html[data-motion="off"] { scroll-behavior: auto; }
 }
 @layer components {
   .toon-icon { display: inline-block; flex: none; width: 1.5rem; height: 1.5rem; overflow: visible; vertical-align: middle; }
+  .toon-icon[data-tone="ui"] { --toon-icon-fill: var(--toon-icon-fill-ui); }
+  .toon-icon[data-tone="actor"] { --toon-icon-fill: var(--toon-icon-fill-actor); }
+  .toon-icon[data-tone="service"] { --toon-icon-fill: var(--toon-icon-fill-service); }
+  .toon-icon[data-tone="secure"] { --toon-icon-fill: var(--toon-icon-fill-secure); }
+  .toon-icon[data-tone="alert"] { --toon-icon-fill: var(--toon-icon-fill-alert); }
   .toon-icon-art { fill: none; stroke: var(--toon-icon-stroke); stroke-width: var(--toon-icon-sw); stroke-linecap: round; stroke-linejoin: round; }
   .toon-icon-art .toon-icon-body { fill: var(--toon-icon-fill); }
   .toon-icon-shadow { display: var(--toon-icon-shadow-display); fill: none; stroke: var(--toon-icon-shadow-color); stroke-width: var(--toon-icon-sw); stroke-linecap: round; stroke-linejoin: round; transform: translate(var(--toon-icon-shadow), var(--toon-icon-shadow)); }
   .toon-icon-shadow .toon-icon-body { fill: var(--toon-icon-shadow-color); }
 
-  /* Theme: comic. An ink outline, a flat accent fill by group, and a hard shadow down and right. */
-  :where([data-icon-theme="comic"]) { --toon-icon-stroke: var(--color-toon-ink); --toon-icon-sw: 2.2; --toon-icon-shadow-display: inline; }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="ui"] { --toon-icon-fill: var(--color-toon-paper); }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="actor"] { --toon-icon-fill: var(--color-toon-yellow); }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="service"] { --toon-icon-fill: var(--color-toon-blue); }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="secure"] { --toon-icon-fill: var(--color-toon-violet); }
-  :where([data-icon-theme="comic"]) .toon-icon[data-tone="alert"] { --toon-icon-fill: var(--color-toon-red); }
+  /* Theme: line. The defaults, written out so a subtree can switch back to it under a comic ancestor. */
+  :where([data-icon-theme="line"]) { --toon-icon-stroke: currentColor; --toon-icon-sw: 2; --toon-icon-fill-ui: none; --toon-icon-fill-actor: none; --toon-icon-fill-service: none; --toon-icon-fill-secure: none; --toon-icon-fill-alert: none; --toon-icon-shadow-display: none; }
 
-  /* A button keeps its icon a plain line in every theme, so the icon reads on the button's own fill. This rule comes after the themes. */
-  .toon-btn .toon-icon { --toon-icon-stroke: currentColor; --toon-icon-fill: none; --toon-icon-shadow-display: none; --toon-icon-sw: 2.5; }
+  /* Theme: comic. An ink outline, a flat accent fill by group, and a hard shadow down and right. */
+  :where([data-icon-theme="comic"]) { --toon-icon-stroke: var(--color-toon-ink); --toon-icon-sw: 2.2; --toon-icon-shadow-display: inline; --toon-icon-fill-ui: var(--color-toon-paper); --toon-icon-fill-actor: var(--color-toon-yellow); --toon-icon-fill-service: var(--color-toon-blue); --toon-icon-fill-secure: var(--color-toon-violet); --toon-icon-fill-alert: var(--color-toon-red); }
+
+  /* A button keeps its icon a plain line in every theme, so the icon reads on the button's own fill. The doubled class outranks any theme rule, wherever it sits. The stroke is 3.5 because a 16 px button icon was drawn at 2.5 on a 16-unit grid and this one is drawn on a 24-unit grid. */
+  .toon-btn .toon-icon.toon-icon { --toon-icon-stroke: currentColor; --toon-icon-fill: none; --toon-icon-shadow-display: none; --toon-icon-sw: 3.5; }
 
   /* A diagram: one svg, a legend and the same flow in words. It sits on paper, so every colour is ink or paper-safe. */
   .toon-diagram { margin: 0; display: grid; gap: var(--spacing-s3); color: var(--color-toon-ink); }
@@ -1197,6 +1200,7 @@ html[data-motion="off"] { scroll-behavior: auto; }
   .toon-flow-n { box-sizing: border-box; width: 40px; height: 40px; border: var(--toon-border-toon) solid var(--color-toon-ink); border-radius: 9999px; background: var(--color-toon-yellow); box-shadow: 2px 2px 0 var(--color-toon-blue); font-family: var(--font-comic); font-size: 22px; line-height: 34px; text-align: center; }
   .toon-flow-route { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s2); font-family: var(--font-mono); font-size: var(--text-caption1); font-weight: 600; }
   .toon-flow-route b { padding: 2px 8px; border-radius: 4px; background: var(--color-toon-ink); color: var(--color-toon-paper); font-weight: 600; }
+  .toon-flow-to { @apply sr-only; }
   .toon-flow-arrow { color: var(--color-toon-muted); }
   .toon-flow-step p { margin: var(--spacing-s1) 0 0; }
   .toon-flow-kind { display: inline-block; padding-inline: 6px; border: 2px solid var(--color-toon-ink); border-radius: 4px; font-family: var(--font-mono); font-size: var(--text-caption1); font-weight: 600; }

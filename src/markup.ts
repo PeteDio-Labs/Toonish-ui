@@ -1688,7 +1688,7 @@ export const diagram = (o: DiagramOptions): string => {
     const kind = e.kind ?? 'request';
     if (!Object.hasOwn(DIAGRAM_KIND, kind)) throw new Error(`diagram: unknown edge kind ${JSON.stringify(String(kind))}`);
     kinds.add(kind);
-    if (!Number.isInteger(e.n) || e.n < 1) throw new Error('diagram: edge n must be a whole number from 1');
+    if (!Number.isInteger(e.n) || e.n < 1 || e.n > o.steps.length) throw new Error(`diagram: edge n must be a whole number from 1 to ${o.steps.length}, the number of steps`);
     const pts = e.points.map(([px, py]) => [dnum(px, 'point x'), dnum(py, 'point y')] as const);
     const d = pts.map(([px, py], i) => `${i ? 'L' : 'M'}${px} ${py}`).join('');
     // The arrowhead is a polygon on the last segment, not an SVG marker: a marker inside a hidden diagram does not draw in some browsers.
@@ -1733,8 +1733,8 @@ export const flowSteps = (steps: FlowStep[], o: FlowStepsOptions): string => {
     if (!s.from?.trim() || to.length === 0 || to.some((t) => !t?.trim()) || !s.text?.trim()) throw new Error('flowSteps: each step needs from, to and text');
     const kind = s.kind ?? 'request';
     if (!Object.hasOwn(FLOW_ARROW, kind)) throw new Error(`flowSteps: unknown kind ${JSON.stringify(String(kind))}`);
-    const route = [s.from, ...to].map((n) => `<b>${esc(n)}</b>`).join(`<span class="toon-flow-arrow" aria-label="to">${FLOW_ARROW[kind]}</span>`);
+    const route = [s.from, ...to].map((n) => `<b>${esc(n)}</b>`).join(`<span class="toon-flow-arrow"><span aria-hidden="true">${FLOW_ARROW[kind]}</span><span class="toon-flow-to"> to </span></span>`);
     return `<li class="toon-flow-step"><span class="toon-flow-n" aria-hidden="true">${i + 1}</span><div><div class="toon-flow-route">${route}</div><p>${esc(s.text)} <span class="toon-flow-kind">${esc(kind === 'secret' ? 'secret read' : kind)}</span></p></div></li>`;
   }).join('');
-  return `<ol class="toon-flow${o.cls ? ' ' + esc(o.cls) : ''}" aria-label="${esc(o.label.trim())}">${items}</ol>`;
+  return `<ol class="toon-flow${o.cls ? ' ' + esc(o.cls) : ''}" role="list" aria-label="${esc(o.label.trim())}">${items}</ol>`;
 };

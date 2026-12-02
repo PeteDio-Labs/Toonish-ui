@@ -925,3 +925,12 @@ test('flowSteps writes an ordered list with the kind as a word', () => {
   expect(() => flowSteps([{ from: '', to: 'B', text: 't' }], { label: 'x' })).toThrow('from, to and text');
   expect(flowSteps([{ from: EVIL, to: EVIL, text: EVIL }], { label: EVIL })).not.toContain('<script');
 });
+
+test('diagram refuses an edge number past the last step, and flowSteps reads "to" aloud', () => {
+  const base = { label: 'Flow', width: 100, height: 100, nodes: [{ title: 'A', x: 0, y: 0, w: 40, h: 40 }], steps: ['One.'] };
+  expect(() => diagram({ ...base, edges: [{ n: 2, points: [[0, 0], [9, 9]] }] })).toThrow('number of steps');
+  const h = flowSteps([{ from: 'A', to: 'B', text: 't' }], { label: 'x' });
+  expect(h).toContain('role="list"');
+  expect(h).toContain('toon-flow-to');
+  expect(h).not.toContain('aria-label="to"');
+});

@@ -231,11 +231,12 @@ Six parts for pages that track values over time: a board of calls, a likelihood 
 
 ### Icons
 
-`icon(name, { tone, label, cls })` draws one of 20 icons as an inline `<svg>` on a 24 px grid. `ICON_NAMES` lists them: `arrow-left`, `arrow-right`, `plus`, `check`, `external`, `redirect`, `user`, `agent`, `browser`, `service`, `database`, `cloud`, `lab`, `tunnel`, `identity`, `vault`, `lock`, `key`, `shield` and `alert`. Parts: `toon-icon`, `toon-icon-art`, `toon-icon-body` and `toon-icon-shadow`. The `button()` helper takes the first five by name and draws them through the same set, so a button icon and a page icon match.
+`icon(name, { tone, label, cls })` draws one of 20 icons as an inline `<svg>` on a 24 px grid. `ICON_NAMES` lists them: `arrow-left`, `arrow-right`, `plus`, `check`, `external`, `redirect`, `user`, `agent`, `browser`, `service`, `database`, `cloud`, `lab`, `tunnel`, `identity`, `vault`, `lock`, `key`, `shield` and `alert`. Parts: `toon-icon`, `toon-icon-art`, `toon-icon-body` and `toon-icon-shadow`. The `button()` helper takes any icon name and draws it through the same set, so a button icon and a page icon match.
 
 - An icon is decoration. It is `aria-hidden` unless you pass `label`, and the text beside it must say what it means.
 - `tone` is `ui`, `actor`, `service`, `secure` or `alert`. It chooses the fill that a theme paints on the icon's body shapes. Each icon has a default tone, so `vault` is `secure` and `user` is `actor`.
 - A button keeps its icon a plain line in every theme, so it reads on the button's own fill.
+- The `comic` theme draws ink outlines, so use it on paper, on a tile or on a button. On the navy page ground, use `line`, which takes the surrounding text colour.
 
 **Icon themes.** A theme changes how every icon looks without changing a line of markup. Set `data-icon-theme="comic"` on `<html>` to theme the page, or on any element to theme one subtree. Call `setIconTheme('comic')` to switch at run time: it sets the attribute and keeps the choice in `localStorage`, and `initToonish` restores it. `iconTheme(el)` reads the theme in force. `ICON_THEMES` lists the names, and a name outside it throws.
 
@@ -247,21 +248,21 @@ Six parts for pages that track values over time: a board of calls, a likelihood 
 **Add a theme.** To add a theme, such as a manga or golden-age set:
 
 1. Add its name to `ICON_THEMES` in `src/icon-themes.ts`.
-2. Add one CSS block in `src/components.css`, written with `:where([data-icon-theme="name"])` so a button's own rule still wins. Set these variables: `--toon-icon-stroke`, `--toon-icon-sw` (the stroke width), `--toon-icon-fill` for each `data-tone`, `--toon-icon-shadow-display` (`none` or `inline`), `--toon-icon-shadow` (the offset) and `--toon-icon-shadow-color`.
+2. Add one CSS block in `src/components.css`, written with `:where([data-icon-theme="name"])`. The button rule outranks it wherever you put it, so a button keeps its line icon. Set these variables: `--toon-icon-stroke`, `--toon-icon-sw` (the stroke width), `--toon-icon-fill-ui`, `--toon-icon-fill-actor`, `--toon-icon-fill-service`, `--toon-icon-fill-secure` and `--toon-icon-fill-alert` (one fill per tone), `--toon-icon-shadow-display` (`none` or `inline`), `--toon-icon-shadow` (the offset) and `--toon-icon-shadow-color`.
 3. Add the theme to the fixture in `test/fixture.ts`, and a row to the table above. The browser check then runs axe against it.
 
 A theme that needs a different drawing, not only a different paint, adds its own set of drawings later. None does yet.
 
 ### Diagrams
 
-`diagram(options)` draws zones, nodes and numbered connectors as one `<svg>`, then a legend and an ordered list that says the same flow in words. `flowSteps(steps, { label, cls })` draws the same flow as numbered cards, with no drawing. Parts for `diagram`: `toon-diagram-svg`, `toon-diagram-zone`, `toon-diagram-zone-trusted`, `toon-diagram-zone-tag`, `toon-diagram-zone-label`, `toon-diagram-node`, `toon-diagram-node-face`, `toon-diagram-node-shadow`, `toon-diagram-node-title`, `toon-diagram-node-sub`, `toon-diagram-node-actor`, `toon-diagram-node-store`, `toon-diagram-edge`, `toon-diagram-edge-redirect`, `toon-diagram-edge-secret`, `toon-diagram-edge-label`, `toon-diagram-badge`, `toon-diagram-legend` and `toon-diagram-steps`. Parts for `flowSteps`: `toon-flow-step`, `toon-flow-n`, `toon-flow-route`, `toon-flow-arrow` and `toon-flow-kind`.
+`diagram(options)` draws zones, nodes and numbered connectors as one `<svg>`, then a legend and an ordered list that says the same flow in words. `flowSteps(steps, { label, cls })` draws the same flow as numbered cards, with no drawing. Parts for `diagram`: `toon-diagram-svg`, `toon-diagram-zone`, `toon-diagram-zone-trusted`, `toon-diagram-zone-tag`, `toon-diagram-zone-label`, `toon-diagram-node`, `toon-diagram-node-face`, `toon-diagram-node-shadow`, `toon-diagram-node-title`, `toon-diagram-node-sub`, `toon-diagram-node-actor`, `toon-diagram-node-store`, `toon-diagram-edge`, `toon-diagram-edge-redirect`, `toon-diagram-edge-secret`, `toon-diagram-edge-label`, `toon-diagram-badge`, `toon-diagram-legend` and `toon-diagram-steps`. Parts for `flowSteps`: `toon-flow-step`, `toon-flow-n`, `toon-flow-route`, `toon-flow-arrow`, `toon-flow-to` and `toon-flow-kind`.
 
 `diagram({ label, width, height, zones, nodes, edges, steps, legend, cls })`:
 
 - `label` and `steps` are required. The helper throws without them, because the picture is not the only carrier of the meaning.
 - `zones` are `{ label, x, y, w, h, trusted }`. A solid edge means trusted. A dashed edge, the default, means not.
 - `nodes` are `{ title, sub, x, y, w, h, shape, icon }`. `shape` is `box`, `actor` (a pill for a person or agent) or `store`. `icon` is an icon name.
-- `edges` are `{ points, kind, n, label, at }`. `kind` is `request` (solid), `redirect` (dashed) or `secret` (dotted). `n` is the step number in the badge and matches the order of `steps`. `at` moves the badge.
+- `edges` are `{ points, kind, n, label, at }`. `kind` is `request` (solid), `redirect` (dashed) or `secret` (dotted). `n` is the step number in the badge, from 1 to the number of `steps`, and matches their order. `at` moves the badge.
 - You place every shape. The helper draws, escapes and labels, and does not lay out. Keep `width` at 300 or less. A 390 px phone leaves about 300 px for a diagram in a panel, and the text is drawn in the diagram's units, so a wider drawing scales the text below 12 px.
 - Arrowheads are polygons, so the diagram draws even when an ancestor is hidden at first.
 
