@@ -16,7 +16,7 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- `button({ icon })` draws its five built-in icons through `icon()`, so they match the page icons. A button keeps a plain line icon in every theme, drawn 3.5 units thick on the 24-unit grid so it matches the old weight. `button({ icon })` accepts any icon name. A custom inline `<svg>` still works.
+- `button({ icon })` draws its five built-in icons through `icon()`, so they match the page icons. A button keeps a plain line icon in every theme, drawn 3.5 units thick on the 24-unit grid so it matches the old weight. `button({ icon })` accepts any icon name, and a subtree can set `data-icon-theme="line"` to switch back under a comic page. A custom inline `<svg>` still works.
 
 ## [0.8.4] - 2026-11-19
 
