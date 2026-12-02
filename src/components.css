@@ -1133,3 +1133,71 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 html[data-motion="off"].toon-js .toon-reveal { opacity: 1; transform: none; }
 @media print { html.toon-js .toon-reveal { opacity: 1 !important; transform: none !important; } }
 html[data-motion="off"] { scroll-behavior: auto; }
+
+/* Icons and diagrams. An icon theme is a block of `--toon-icon-*` variables under `[data-icon-theme="name"]`. See "Icons" in docs/components.md. */
+@layer base {
+  :root {
+    --toon-icon-stroke: currentColor;
+    --toon-icon-sw: 2;
+    --toon-icon-fill: none;
+    --toon-icon-shadow-display: none;
+    --toon-icon-shadow: 1.6px;
+    --toon-icon-shadow-color: var(--color-toon-blue);
+  }
+}
+@layer components {
+  .toon-icon { display: inline-block; flex: none; width: 1.5rem; height: 1.5rem; overflow: visible; vertical-align: middle; }
+  .toon-icon-art { fill: none; stroke: var(--toon-icon-stroke); stroke-width: var(--toon-icon-sw); stroke-linecap: round; stroke-linejoin: round; }
+  .toon-icon-art .toon-icon-body { fill: var(--toon-icon-fill); }
+  .toon-icon-shadow { display: var(--toon-icon-shadow-display); fill: none; stroke: var(--toon-icon-shadow-color); stroke-width: var(--toon-icon-sw); stroke-linecap: round; stroke-linejoin: round; transform: translate(var(--toon-icon-shadow), var(--toon-icon-shadow)); }
+  .toon-icon-shadow .toon-icon-body { fill: var(--toon-icon-shadow-color); }
+
+  /* Theme: comic. An ink outline, a flat accent fill by group, and a hard shadow down and right. */
+  :where([data-icon-theme="comic"]) { --toon-icon-stroke: var(--color-toon-ink); --toon-icon-sw: 2.2; --toon-icon-shadow-display: inline; }
+  :where([data-icon-theme="comic"]) .toon-icon[data-tone="ui"] { --toon-icon-fill: var(--color-toon-paper); }
+  :where([data-icon-theme="comic"]) .toon-icon[data-tone="actor"] { --toon-icon-fill: var(--color-toon-yellow); }
+  :where([data-icon-theme="comic"]) .toon-icon[data-tone="service"] { --toon-icon-fill: var(--color-toon-blue); }
+  :where([data-icon-theme="comic"]) .toon-icon[data-tone="secure"] { --toon-icon-fill: var(--color-toon-violet); }
+  :where([data-icon-theme="comic"]) .toon-icon[data-tone="alert"] { --toon-icon-fill: var(--color-toon-red); }
+
+  /* A button keeps its icon a plain line in every theme, so the icon reads on the button's own fill. This rule comes after the themes. */
+  .toon-btn .toon-icon { --toon-icon-stroke: currentColor; --toon-icon-fill: none; --toon-icon-shadow-display: none; --toon-icon-sw: 2.5; }
+
+  /* A diagram: one svg, a legend and the same flow in words. It sits on paper, so every colour is ink or paper-safe. */
+  .toon-diagram { margin: 0; display: grid; gap: var(--spacing-s3); color: var(--color-toon-ink); }
+  .toon-diagram-svg { display: block; width: 100%; max-width: 420px; height: auto; margin-inline: auto; overflow: visible; font-family: var(--font-mono); }
+  .toon-diagram-zone rect:first-child { fill: color-mix(in srgb, var(--color-toon-muted) 12%, var(--color-toon-paper)); stroke: var(--color-toon-ink); stroke-width: 3; stroke-dasharray: 8 6; }
+  .toon-diagram-zone-trusted rect:first-child { fill: color-mix(in srgb, var(--color-toon-blue) 18%, var(--color-toon-paper)); stroke-dasharray: none; }
+  .toon-diagram-zone-tag { fill: var(--color-toon-ink); }
+  .toon-diagram-zone-label { fill: var(--color-toon-paper); font-size: 12px; font-weight: 600; letter-spacing: .06em; }
+  .toon-diagram-node-face { fill: var(--color-toon-paper); stroke: var(--color-toon-ink); stroke-width: 3; }
+  .toon-diagram-node-shadow { fill: var(--color-toon-violet); }
+  .toon-diagram-node-actor .toon-diagram-node-shadow { fill: var(--color-toon-yellow); }
+  .toon-diagram-node-store .toon-diagram-node-shadow { fill: var(--color-toon-blue); }
+  .toon-diagram-node-title { fill: var(--color-toon-ink); font-size: 14px; font-weight: 600; }
+  .toon-diagram-node-sub { fill: var(--color-toon-muted); font-size: 12px; }
+  .toon-diagram-edge path { fill: none; stroke: var(--color-toon-ink); stroke-width: 4; stroke-linejoin: round; }
+  .toon-diagram-edge polygon { fill: var(--color-toon-ink); }
+  .toon-diagram-edge-redirect path { stroke-dasharray: 8 5; }
+  .toon-diagram-edge-secret path { stroke-dasharray: 2 6; stroke-linecap: round; }
+  .toon-diagram-badge circle { fill: var(--color-toon-yellow); stroke: var(--color-toon-ink); stroke-width: 3; }
+  .toon-diagram-badge text { fill: var(--color-toon-ink); font-size: 14px; font-weight: 600; }
+  .toon-diagram-edge-label { fill: var(--color-toon-ink); font-size: 12px; }
+  .toon-diagram-legend { display: flex; flex-wrap: wrap; gap: var(--spacing-s2) var(--spacing-s4); margin: 0; padding: 0; list-style: none; font-size: var(--text-caption1); font-family: var(--font-mono); }
+  .toon-diagram-legend li { display: flex; align-items: center; gap: var(--spacing-s2); min-height: 24px; }
+  .toon-diagram-legend path { fill: none; stroke: var(--color-toon-ink); stroke-width: 4; }
+  .toon-diagram-legend .toon-diagram-edge-redirect { stroke-dasharray: 8 5; }
+  .toon-diagram-legend .toon-diagram-edge-secret { stroke-dasharray: 2 6; stroke-linecap: round; }
+  .toon-diagram-steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--spacing-s1); }
+
+  /* Flow steps: numbered cards of who, to whom, and what. */
+  .toon-flow { margin: 0; padding: 0; list-style: none; display: grid; color: var(--color-toon-ink); }
+  .toon-flow-step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--spacing-s3); padding-block: var(--spacing-s3); border-top: 2px dashed var(--color-toon-rule); }
+  .toon-flow-step:first-child { border-top: 0; }
+  .toon-flow-n { box-sizing: border-box; width: 40px; height: 40px; border: var(--toon-border-toon) solid var(--color-toon-ink); border-radius: 9999px; background: var(--color-toon-yellow); box-shadow: 2px 2px 0 var(--color-toon-blue); font-family: var(--font-comic); font-size: 22px; line-height: 34px; text-align: center; }
+  .toon-flow-route { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s2); font-family: var(--font-mono); font-size: var(--text-caption1); font-weight: 600; }
+  .toon-flow-route b { padding: 2px 8px; border-radius: 4px; background: var(--color-toon-ink); color: var(--color-toon-paper); font-weight: 600; }
+  .toon-flow-arrow { color: var(--color-toon-muted); }
+  .toon-flow-step p { margin: var(--spacing-s1) 0 0; }
+  .toon-flow-kind { display: inline-block; padding-inline: 6px; border: 2px solid var(--color-toon-ink); border-radius: 4px; font-family: var(--font-mono); font-size: var(--text-caption1); font-weight: 600; }
+}

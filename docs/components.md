@@ -52,6 +52,9 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 | `toon-cycle` | `role="meter"` with `aria-label`, `aria-valuenow`, `aria-valuemax` and `aria-valuetext` | "14 of 23 done, day 3 of 7, on pace" | None | The marker for today is not the only cue: the spoken value says on pace or behind. The dates are decoration, so put them in the row's text if a reader needs them. |
 | `toon-masthead` | `<header>` with the page's `<h1>` | The title | None | The lettering is `aria-hidden` and an `sr-only` span carries the title. |
 | `toon-motion` | `<button aria-pressed>` | Its text, or an `aria-label` | `Enter`, `Space` | It lets a visitor stop motion. |
+| `toon-icon` | Inline `<svg>`, `aria-hidden="true"` unless you pass `label`, which adds `role="img"` | The text beside it, or `label` | None | Decoration by default: the text beside the icon says what it means. The theme changes its look, never its meaning. |
+| `toon-diagram` | `<figure>` with an `<svg role="img" aria-label>`, a legend and an `<ol>` | Required label, and required `steps` that say the flow in words | None | Line style is never the only cue: each connector has a number, and the legend and the steps name its kind. Arrowheads are polygons, not markers. |
+| `toon-flow` | `<ol aria-label>` of cards | Required label | None | The number is `aria-hidden` because the list gives the order. The arrow says "to" and the kind is a word. |
 
 **Contrast on paper.** The fill accents are for the navy ground and for shapes. Large text on paper uses the `-text` accents. `figure()` and `strip()` do this for you.
 
@@ -225,6 +228,46 @@ Six parts for pages that track values over time: a board of calls, a likelihood 
 - `meter()` generates the ids that tie the label to the bar. Pass `id` for stable output.
 - `meters()` takes options or markup from `meter()`, and writes `role="list"` with a required label.
 - The fill grows from 0 when it appears, including when a closed panel opens. It stops under reduced motion.
+
+### Icons
+
+`icon(name, { tone, label, cls })` draws one of 20 icons as an inline `<svg>` on a 24 px grid. `ICON_NAMES` lists them: `arrow-left`, `arrow-right`, `plus`, `check`, `external`, `redirect`, `user`, `agent`, `browser`, `service`, `database`, `cloud`, `lab`, `tunnel`, `identity`, `vault`, `lock`, `key`, `shield` and `alert`. Parts: `toon-icon`, `toon-icon-art`, `toon-icon-body` and `toon-icon-shadow`. The `button()` helper takes the first five by name and draws them through the same set, so a button icon and a page icon match.
+
+- An icon is decoration. It is `aria-hidden` unless you pass `label`, and the text beside it must say what it means.
+- `tone` is `ui`, `actor`, `service`, `secure` or `alert`. It chooses the fill that a theme paints on the icon's body shapes. Each icon has a default tone, so `vault` is `secure` and `user` is `actor`.
+- A button keeps its icon a plain line in every theme, so it reads on the button's own fill.
+
+**Icon themes.** A theme changes how every icon looks without changing a line of markup. Set `data-icon-theme="comic"` on `<html>` to theme the page, or on any element to theme one subtree. Call `setIconTheme('comic')` to switch at run time: it sets the attribute and keeps the choice in `localStorage`, and `initToonish` restores it. `iconTheme(el)` reads the theme in force. `ICON_THEMES` lists the names, and a name outside it throws.
+
+| Theme | Look |
+|---|---|
+| `line` | The default. An outline in the surrounding text colour, no fill, a 2 px round stroke. |
+| `comic` | An ink outline, a flat accent fill by tone and a hard blue shadow down and right. |
+
+**Add a theme.** To add a theme, such as a manga or golden-age set:
+
+1. Add its name to `ICON_THEMES` in `src/icon-themes.ts`.
+2. Add one CSS block in `src/components.css`, written with `:where([data-icon-theme="name"])` so a button's own rule still wins. Set these variables: `--toon-icon-stroke`, `--toon-icon-sw` (the stroke width), `--toon-icon-fill` for each `data-tone`, `--toon-icon-shadow-display` (`none` or `inline`), `--toon-icon-shadow` (the offset) and `--toon-icon-shadow-color`.
+3. Add the theme to the fixture in `test/fixture.ts`, and a row to the table above. The browser check then runs axe against it.
+
+A theme that needs a different drawing, not only a different paint, adds its own set of drawings later. None does yet.
+
+### Diagrams
+
+`diagram(options)` draws zones, nodes and numbered connectors as one `<svg>`, then a legend and an ordered list that says the same flow in words. `flowSteps(steps, { label, cls })` draws the same flow as numbered cards, with no drawing. Parts for `diagram`: `toon-diagram-svg`, `toon-diagram-zone`, `toon-diagram-zone-trusted`, `toon-diagram-zone-tag`, `toon-diagram-zone-label`, `toon-diagram-node`, `toon-diagram-node-face`, `toon-diagram-node-shadow`, `toon-diagram-node-title`, `toon-diagram-node-sub`, `toon-diagram-node-actor`, `toon-diagram-node-store`, `toon-diagram-edge`, `toon-diagram-edge-redirect`, `toon-diagram-edge-secret`, `toon-diagram-edge-label`, `toon-diagram-badge`, `toon-diagram-legend` and `toon-diagram-steps`. Parts for `flowSteps`: `toon-flow-step`, `toon-flow-n`, `toon-flow-route`, `toon-flow-arrow` and `toon-flow-kind`.
+
+`diagram({ label, width, height, zones, nodes, edges, steps, legend, cls })`:
+
+- `label` and `steps` are required. The helper throws without them, because the picture is not the only carrier of the meaning.
+- `zones` are `{ label, x, y, w, h, trusted }`. A solid edge means trusted. A dashed edge, the default, means not.
+- `nodes` are `{ title, sub, x, y, w, h, shape, icon }`. `shape` is `box`, `actor` (a pill for a person or agent) or `store`. `icon` is an icon name.
+- `edges` are `{ points, kind, n, label, at }`. `kind` is `request` (solid), `redirect` (dashed) or `secret` (dotted). `n` is the step number in the badge and matches the order of `steps`. `at` moves the badge.
+- You place every shape. The helper draws, escapes and labels, and does not lay out. Keep `width` at 300 or less. A 390 px phone leaves about 300 px for a diagram in a panel, and the text is drawn in the diagram's units, so a wider drawing scales the text below 12 px.
+- Arrowheads are polygons, so the diagram draws even when an ancestor is hidden at first.
+
+`flowSteps` takes steps of `{ from, to, text, kind }`. `to` may be a list for a chain. `kind` is `request`, `redirect`, `secret` or `login`, and it is written as a word beside the text, so the arrow glyph is never the only cue.
+
+Use `diagram` when the layout is the point, such as zones and a trust boundary. Use `flowSteps` when order is the point, or for a reader on a poor browser.
 
 ### Tab bar
 

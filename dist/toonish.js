@@ -1,6 +1,11 @@
 (() => {
+  // src/icon-themes.ts
+  var ICON_THEMES = ["line", "comic"];
+  var ICON_THEME_ATTR = "data-icon-theme";
+
   // src/behaviour.ts
   var started = new WeakSet;
+  var ICON_THEME_KEY = "toon-icon-theme";
   function clean(node) {
     if (node instanceof Element) {
       for (const el of [node, ...node.querySelectorAll("*")]) {
@@ -295,6 +300,13 @@
       return;
     started.add(root);
     const html = root.documentElement;
+    if (!html.hasAttribute(ICON_THEME_ATTR)) {
+      try {
+        const saved = localStorage.getItem(ICON_THEME_KEY);
+        if (saved && ICON_THEMES.includes(saved))
+          html.setAttribute(ICON_THEME_ATTR, saved);
+      } catch {}
+    }
     if ("IntersectionObserver" in window) {
       html.classList.add("toon-js");
       const io = new IntersectionObserver((entries) => entries.forEach((en) => {

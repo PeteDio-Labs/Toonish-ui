@@ -5,6 +5,19 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.5] - 2026-12-02
+
+### Added
+
+- `icon()`, `ICON_NAMES` and `toon-icon`: 20 icons on a 24 px grid. Five are redrawn from the button icons (`arrow-left`, `arrow-right`, `plus`, `check`, `external`) and 15 are new for diagrams (`redirect`, `user`, `agent`, `browser`, `service`, `database`, `cloud`, `lab`, `tunnel`, `identity`, `vault`, `lock`, `key`, `shield`, `alert`). Pedro chose the Line and Comic styles from three mocks.
+- Icon themes. `data-icon-theme` on `<html>` or any element switches every icon under it. `setIconTheme()`, `iconTheme()` and `ICON_THEMES` ship with `line` and `comic`. A theme is one CSS block of `--toon-icon-*` variables, so a manga or golden-age theme is a name and a block. "Add a theme" in `docs/components.md` has the steps.
+- `diagram()` and `toon-diagram`: zones, nodes and numbered connectors as one `<svg>`, with a legend and the same flow as an ordered list. The helper throws without a label or steps.
+- `flowSteps()` and `toon-flow`: a flow as numbered step cards, in plain HTML.
+
+### Changed
+
+- `button({ icon })` draws its five built-in icons through `icon()`, so they match the page icons. A button keeps a plain line icon in every theme. A custom inline `<svg>` still works.
+
 ## [0.8.4] - 2026-11-19
 
 ### Added
