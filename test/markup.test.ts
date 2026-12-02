@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { group } from '../src/tokens.ts';
-import { HEX, badge, bars, burst, chip, esc, figure, fitSize, letters, row, button, shot, speedLines, stat, kicker, strip, list, skipLink, steps, sfx, deck, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, gears, settingsMenu, buildBadge, appbar, brief, statusRow, cells as miniCells, cycle, segmented, icon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
+import { HEX, badge, bars, burst, chip, esc, figure, fitSize, letters, row, button, shot, speedLines, stat, kicker, strip, list, skipLink, steps, sfx, deck, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, gears, settingsMenu, buildBadge, appbar, brief, statusRow, cells as miniCells, cycle, segmented, caseList, icon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
 import type { IconName, IconTone } from '../src/markup.ts';
 
 test('esc escapes the five HTML characters', () => {
@@ -871,6 +871,29 @@ test('segmented escapes every string and throws on bad input', () => {
   expect(() => segmented({ label: 'x', items: [{ text: 'a', value: 'a' }, { text: 'b', value: 'b' }] })).toThrow('exactly one');
   expect(() => segmented({ label: 'x', items: [{ text: 'a', value: 'a', pressed: true }, { text: 'b', value: 'b', pressed: true }] })).toThrow('exactly one');
   expect(() => segmented({ label: 'x', items: [{ ...ok[0]!, count: -1 }, ok[1]!] })).toThrow('count');
+});
+
+test('caseList writes a named list of native details with a chevron hidden from a screen reader', () => {
+  const h = caseList({ label: 'Outages', items: [{ name: 'A', score: '1%', when: 'Nov 12', status: 'Cause stated', tone: 'red', line: 'One sentence.', open: true, detail: [{ term: 'Hit', points: ['One.'] }, { term: 'Open', flag: true, points: ['a', 'b'] }] }] });
+  expect(h).toContain('<ul class="toon-case-list" aria-label="Outages">');
+  expect(h).toContain('<details open><summary class="toon-case-sum toon-case-red">');
+  expect(h).toContain('<span class="toon-chev" aria-hidden="true"></span>');
+  expect(h).toContain('<span class="toon-case-chip">Cause stated</span>');
+  expect(h).toContain('<dt>Hit</dt><dd>One.</dd>');
+  expect(h).toContain('<dt class="toon-kv-flag">Open</dt><dd><ul><li>a</li><li>b</li></ul></dd>');
+});
+
+test('caseList escapes every string and throws on bad input', () => {
+  const h = caseList({ label: EVIL, items: [{ name: EVIL, score: EVIL, when: EVIL, status: EVIL, line: EVIL, detail: [{ term: EVIL, points: [EVIL, EVIL] }] }] });
+  expect(h).not.toContain('<img');
+  const ok = { name: 'a', score: '1%', line: 'l' };
+  expect(() => caseList({ label: ' ', items: [ok] })).toThrow('label is required');
+  expect(() => caseList({ label: 'x', items: [] })).toThrow('at least one item');
+  expect(() => caseList({ label: 'x', items: [{ ...ok, name: ' ' }] })).toThrow('needs a name');
+  expect(() => caseList({ label: 'x', items: [{ ...ok, line: ' ' }] })).toThrow('needs a line');
+  expect(() => caseList({ label: 'x', items: [{ ...ok, score: '' }] })).toThrow('needs a score');
+  expect(() => caseList({ label: 'x', items: [{ ...ok, tone: 'pink' as never }] })).toThrow('unknown tone');
+  expect(() => caseList({ label: 'x', items: [{ ...ok, detail: [{ term: 't', points: [] }] }] })).toThrow('point');
 });
 
 test('icon draws one named svg, hidden from a screen reader unless labelled', () => {

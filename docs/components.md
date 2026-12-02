@@ -42,6 +42,7 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 | `toon-build` | `<aside aria-label="Build">` | The environment and the short hash, as one line | None | One mono line at the end of the page, in the flow. Drawn only for a non-production build. |
 | `toon-readout` | `<p>` | Its label, then its text | None | Paper text at 15 px on the ground. Do not dim it or shrink it. |
 | `toon-toggle` | `<button role="switch" aria-checked aria-label>` | Required label that says what "on" means | `Enter`, `Space` | 44 px tall. The side words are `aria-hidden`, because the label and the checked state say them. Disabled is `aria-disabled` with a visible reason, so it keeps focus. |
+| `toon-case` | `<ul aria-label>` of `<li>` holding a native `<details>` and `<summary>` | The summary's text: name, score, chip words, meta and the line | `Enter`, `Space` | The summary is 44 px tall, tints on hover and when open, and shows the two-tone focus ring. A chevron shows the state, and the chip carries words, so colour is never the only cue. The chevron turn stops under reduced motion. |
 | `toon-seg` | `<div role="group" aria-label>` of `<button aria-pressed>` | Required label, then each button's word and count | `Tab`, `Enter`, `Space` | 44 px tall. The pressed button is filled, bold and underlined, so colour is not the only cue. The kit attaches no handler. |
 | `toon-switch-card` | `role="group"` named by the service, with two `<button aria-pressed>` | The side, its state and "Serving" | `Enter`, `Space` | Each button is 72 px tall. A refused side is `aria-disabled` and points to the visible reason. Text is ink on every fill. |
 | `toon-settings` | `<details>` with a `<summary aria-label>` and a `<nav aria-label>` of links; the gears are `aria-hidden` | The control's label, "Settings" by default | `Enter` or `Space` opens it, `Escape` closes it and returns focus to the button | The button is 48 px and each item 44 px tall. It opens without script. The gears turn while it is hovered, focused or open, and reduced motion stops them. |
@@ -393,6 +394,17 @@ Four parts for a view that answers one question. Lead with the `verdict()`, put 
 - The hash is hex, 7 to 40 characters, and the line shows the first 7. A malformed hash throws.
 - The `<aside>` is a labelled complementary landmark, so a page with its own site footer has no duplicate landmark. Put it last in `<body>`, outside `<main>`. It sits in the flow after the last content, so it never covers a control. `data-toon-build` carries the environment for a test.
 - Components: `toon-build` holds the line, and its `<code>` holds the hash.
+
+### Case list
+
+`toon-case-list` is a list of scored items. Each row is a short summary, and the full detail opens on tap. It is native `<details>`, so it needs no script. Parts: `toon-case`, `toon-case-sum`, `toon-case-name`, `toon-case-score`, `toon-case-meta`, `toon-case-when`, `toon-case-chip`, `toon-case-line`, `toon-case-detail`, `toon-chev`. Helper: `caseList({ label, items })`, where an item is `{ name, score, when, status, tone, line, detail, open }` and a detail is `{ term, points, flag }`.
+
+- `label` names the list and is required. The helper throws on a blank label, name, score or line, an unknown tone, and a detail with no term or points.
+- `tone` is `blue` (default), `red`, `yellow`, `violet` or `mist`, written as `toon-case-blue`, `toon-case-red`, `toon-case-yellow`, `toon-case-violet` and `toon-case-mist` on the summary. It colours the score and the chip fill. The chip always carries `status` words.
+- Below 640 px the summary is three lines: name, score and chevron; then meta; then the line. From 640 px the two-column `toon-kv` puts each term beside its points, and `dd` stops at 64ch.
+- Write a long `dd` as `points`, one sentence each. One point is a bare `dd`; more become a `<ul>`.
+- `flag` marks an open item with a dot and `toon-kv-flag` colour on its term.
+- `toon-chev` is the shared chevron. Closed and open rows both show it.
 
 ### Segmented
 
