@@ -1,5 +1,25 @@
+// src/icon-themes.ts
+var ICON_THEMES = ["line", "comic"];
+var DEFAULT_ICON_THEME = "line";
+var ICON_THEME_ATTR = "data-icon-theme";
+
 // src/behaviour.ts
 var started = new WeakSet;
+var ICON_THEME_KEY = "toon-icon-theme";
+function iconTheme(el = document.documentElement) {
+  const v = el.closest(`[${ICON_THEME_ATTR}]`)?.getAttribute(ICON_THEME_ATTR);
+  return ICON_THEMES.includes(v ?? "") ? v : DEFAULT_ICON_THEME;
+}
+function setIconTheme(theme, el = document.documentElement) {
+  if (!ICON_THEMES.includes(theme))
+    throw new Error(`setIconTheme: unknown theme ${JSON.stringify(String(theme))}. Known: ${ICON_THEMES.join(", ")}`);
+  el.setAttribute(ICON_THEME_ATTR, theme);
+  if (el === el.ownerDocument.documentElement) {
+    try {
+      localStorage.setItem(ICON_THEME_KEY, theme);
+    } catch {}
+  }
+}
 function clean(node) {
   if (node instanceof Element) {
     for (const el of [node, ...node.querySelectorAll("*")]) {
@@ -294,6 +314,13 @@ function initToonish(root = document) {
     return;
   started.add(root);
   const html = root.documentElement;
+  if (!html.hasAttribute(ICON_THEME_ATTR)) {
+    try {
+      const saved = localStorage.getItem(ICON_THEME_KEY);
+      if (saved && ICON_THEMES.includes(saved))
+        html.setAttribute(ICON_THEME_ATTR, saved);
+    } catch {}
+  }
   if ("IntersectionObserver" in window) {
     html.classList.add("toon-js");
     const io = new IntersectionObserver((entries) => entries.forEach((en) => {
@@ -536,13 +563,41 @@ var row = (o) => {
   return `<div class="toon-row" role="listitem">${icon}${o.lead ? `<span class="toon-row-lead"${leadDot}>${esc(o.lead)}</span>` : ""}<span class="toon-row-body"><b>${esc(o.title)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</span>${o.aside ? `<span class="toon-row-aside">${dot}${esc(o.aside)}</span>` : ""}</div>`;
 };
 var BUTTON_KIND = { primary: "", secondary: " toon-btn-paper", accent: " toon-btn-yellow", danger: " toon-btn-red" };
-var BUTTON_ICON = {
-  "arrow-left": "M13 8H3m5-5L3 8l5 5",
-  "arrow-right": "M3 8h10M8 3l5 5-5 5",
-  plus: "M8 3v10M3 8h10",
-  check: "M3 8.5 6.5 12 13 4.5",
-  external: "M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"
+var ICONS = {
+  "arrow-left": ["ui", '<path d="M20 12H4M10 6l-6 6 6 6"/>'],
+  "arrow-right": ["ui", '<path d="M4 12h16M14 6l6 6-6 6"/>'],
+  plus: ["ui", '<path d="M12 4v16M4 12h16"/>'],
+  check: ["ui", '<path d="M4 12.5l5 5L20 6.5"/>'],
+  external: ["ui", '<path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9"/>'],
+  redirect: ["ui", '<path d="M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4"/>'],
+  user: ["actor", '<circle cx="12" cy="8" r="4" %B/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" %B/>'],
+  agent: ["actor", '<rect x="5" y="8" width="14" height="11" rx="3" %B/><path d="M12 8V5M3 12v4M21 12v4M9.5 16.5h5"/><circle cx="12" cy="3.7" r="1.4"/><circle cx="9" cy="13" r=".6"/><circle cx="15" cy="13" r=".6"/>'],
+  browser: ["actor", '<rect x="3" y="4" width="18" height="16" rx="2" %B/><path d="M3 9h18M6.5 6.5h.1M9.5 6.5h.1"/>'],
+  service: ["service", '<rect x="4" y="4" width="16" height="6" rx="1.5" %B/><rect x="4" y="14" width="16" height="6" rx="1.5" %B/><path d="M8 7h.1M8 17h.1M12 7h5M12 17h5"/>'],
+  database: ["service", '<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3z" %B/><path d="M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'],
+  cloud: ["service", '<path d="M7 18a4 4 0 01-.5-8 5.5 5.5 0 0110.7 1.2A3.4 3.4 0 0117 18z" %B/>'],
+  lab: ["service", '<path d="M3 11l9-7 9 7v9H3z" %B/><path d="M9 20v-6h6v6"/>'],
+  tunnel: ["service", '<path d="M3 20v-8a9 9 0 0118 0v8z" %B/><path d="M8 20v-8a4 4 0 018 0v8"/>'],
+  identity: ["secure", '<rect x="3" y="5" width="18" height="14" rx="2" %B/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16.5c.6-2 2-2.8 3.5-2.8s2.9.8 3.5 2.8M15 10h4M15 14h3"/>'],
+  vault: ["secure", '<rect x="3" y="4" width="18" height="16" rx="2" %B/><circle cx="12" cy="12" r="4"/><path d="M12 9.5V12l1.8 1M6 20v1.5M18 20v1.5"/>'],
+  lock: ["secure", '<rect x="5" y="11" width="14" height="9" rx="2" %B/><path d="M8 11V8a4 4 0 018 0v3M12 15v2"/>'],
+  key: ["secure", '<circle cx="8" cy="15" r="4" %B/><path d="M11 12.2L20 3.2M17 6.2l3 3M14 9.2l2.5 2.5"/>'],
+  shield: ["secure", '<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" %B/><path d="M8.5 12l2.5 2.5 4.5-5"/>'],
+  alert: ["alert", '<path d="M12 3l10 18H2z" %B/><path d="M12 10v5M12 18h.1"/>']
 };
+var ICON_NAMES = Object.keys(ICONS);
+var drawIcon = (name, o) => {
+  if (!Object.hasOwn(ICONS, name))
+    throw new Error(`icon: unknown icon ${JSON.stringify(String(name))}`);
+  const [defaultTone, art] = ICONS[name];
+  const tone = o.tone ?? defaultTone;
+  if (!["ui", "actor", "service", "secure", "alert"].includes(tone))
+    throw new Error(`icon: unknown tone ${JSON.stringify(String(tone))}`);
+  const body = art.replaceAll("%B", 'class="toon-icon-body"');
+  const a11y = o.label?.trim() ? `role="img" aria-label="${esc(o.label.trim())}"` : 'aria-hidden="true"';
+  return `<svg class="toon-icon${o.cls ? " " + esc(o.cls) : ""}" data-icon="${name}" data-tone="${tone}" viewBox="0 0 24 24" ${a11y} focusable="false"><g class="toon-icon-shadow">${body}</g><g class="toon-icon-art">${body}</g></svg>`;
+};
+var icon = (name, o = {}) => drawIcon(name, o);
 var button = (o) => {
   if (!o.label?.trim())
     throw new Error("button: label is required");
@@ -559,8 +614,7 @@ var button = (o) => {
   }
   let svg = "";
   if (icon) {
-    const path = Object.hasOwn(BUTTON_ICON, icon) ? BUTTON_ICON[icon] : "";
-    svg = `<span class="toon-btn-ico" aria-hidden="true">${path ? `<svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` : iconMarkup(icon)}</span>`;
+    svg = `<span class="toon-btn-ico" aria-hidden="true">${Object.hasOwn(ICONS, icon) ? drawIcon(icon, {}) : iconMarkup(icon)}</span>`;
   }
   const extra = Object.entries(o.attrs ?? {}).map(([k, v]) => {
     if (!/^(?:data|aria)-[a-z0-9-]+$/.test(k))
@@ -1101,6 +1155,87 @@ var settingsMenu = (o) => {
   }).join("");
   return `<details class="toon-settings${o.cls ? ` ${esc(o.cls)}` : ""}" id="${o.id}"><summary class="toon-settings-btn" aria-label="${label}">${gears({ spin: o.spin })}</summary>` + `<nav class="toon-settings-panel" aria-label="${label}"><ul>${items}</ul></nav></details>`;
 };
+var DIAGRAM_KIND = {
+  request: { word: "request" },
+  redirect: { word: "redirect" },
+  secret: { word: "secret read" }
+};
+var dnum = (v, what) => {
+  if (typeof v !== "number" || !Number.isFinite(v))
+    throw new Error(`diagram: ${what} must be a finite number`);
+  return Math.round(v * 100) / 100;
+};
+var diagram = (o) => {
+  if (!o.label?.trim())
+    throw new Error("diagram: label is required");
+  if (!Array.isArray(o.steps) || o.steps.length === 0 || o.steps.some((s) => !s?.trim()))
+    throw new Error("diagram: steps are required, one non-blank sentence each");
+  if (!Array.isArray(o.nodes) || o.nodes.length === 0)
+    throw new Error("diagram: pass at least one node");
+  const W = dnum(o.width, "width"), H = dnum(o.height, "height");
+  const zones = (o.zones ?? []).map((z) => {
+    if (!z.label?.trim())
+      throw new Error("diagram: each zone needs a label");
+    const x = dnum(z.x, "zone x"), y = dnum(z.y, "zone y"), w = dnum(z.w, "zone w"), h = dnum(z.h, "zone h");
+    const tw = Math.round(z.label.length * 7.4 + 20);
+    return `<g class="toon-diagram-zone${z.trusted ? " toon-diagram-zone-trusted" : ""}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/><rect class="toon-diagram-zone-tag" x="${x + 12}" y="${y - 10}" width="${tw}" height="20" rx="4"/><text class="toon-diagram-zone-label" x="${x + 12 + tw / 2}" y="${y + 4}" text-anchor="middle">${esc(z.label.toUpperCase())}</text></g>`;
+  }).join("");
+  const nodes = o.nodes.map((n) => {
+    if (!n.title?.trim())
+      throw new Error("diagram: each node needs a title");
+    const x = dnum(n.x, "node x"), y = dnum(n.y, "node y"), w = dnum(n.w, "node w"), h = dnum(n.h, "node h");
+    const shape = n.shape ?? "box";
+    if (!["box", "actor", "store"].includes(shape))
+      throw new Error(`diagram: unknown node shape ${JSON.stringify(String(shape))}`);
+    const rx = shape === "actor" ? h / 2 : 8;
+    const ic = n.icon ? drawIcon(n.icon, {}).replace('<svg class="toon-icon"', `<svg class="toon-icon" x="${x + 12}" y="${y + h / 2 - 12}" width="24" height="24"`) : "";
+    const tx = n.icon ? x + 46 : x + w / 2;
+    const anchor = n.icon ? "start" : "middle";
+    const mid = n.sub ? y + h / 2 - 3 : y + h / 2 + 5;
+    return `<g class="toon-diagram-node toon-diagram-node-${shape}"><rect class="toon-diagram-node-shadow" x="${x + 4}" y="${y + 4}" width="${w}" height="${h}" rx="${rx}"/><rect class="toon-diagram-node-face" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>${ic}<text class="toon-diagram-node-title" x="${tx}" y="${mid}" text-anchor="${anchor}">${esc(n.title)}</text>${n.sub ? `<text class="toon-diagram-node-sub" x="${tx}" y="${mid + 16}" text-anchor="${anchor}">${esc(n.sub)}</text>` : ""}</g>`;
+  }).join("");
+  const kinds = new Set;
+  const edges = (o.edges ?? []).map((e) => {
+    if (!Array.isArray(e.points) || e.points.length < 2)
+      throw new Error("diagram: an edge needs two or more points");
+    const kind = e.kind ?? "request";
+    if (!Object.hasOwn(DIAGRAM_KIND, kind))
+      throw new Error(`diagram: unknown edge kind ${JSON.stringify(String(kind))}`);
+    kinds.add(kind);
+    if (!Number.isInteger(e.n) || e.n < 1 || e.n > o.steps.length)
+      throw new Error(`diagram: edge n must be a whole number from 1 to ${o.steps.length}, the number of steps`);
+    const pts = e.points.map(([px, py]) => [dnum(px, "point x"), dnum(py, "point y")]);
+    const d = pts.map(([px, py], i) => `${i ? "L" : "M"}${px} ${py}`).join("");
+    const [bx, by] = pts[pts.length - 2], [tx, ty] = pts[pts.length - 1];
+    const len = Math.hypot(tx - bx, ty - by) || 1;
+    const ux = (tx - bx) / len, uy = (ty - by) / len;
+    const head = `${tx},${ty} ${Math.round((tx - ux * 10 - uy * 6) * 100) / 100},${Math.round((ty - uy * 10 + ux * 6) * 100) / 100} ${Math.round((tx - ux * 10 + uy * 6) * 100) / 100},${Math.round((ty - uy * 10 - ux * 6) * 100) / 100}`;
+    const [px0, py0] = pts[0], [px1, py1] = pts[1];
+    const [ax, ay] = e.at ? [dnum(e.at[0], "at x"), dnum(e.at[1], "at y")] : [(px0 + px1) / 2, (py0 + py1) / 2];
+    return `<g class="toon-diagram-edge toon-diagram-edge-${kind}"><path d="${d}"/><polygon points="${head}"/></g><g class="toon-diagram-badge"><circle cx="${ax}" cy="${ay}" r="14"/><text x="${ax}" y="${ay + 5}" text-anchor="middle">${e.n}</text></g>${e.label ? `<text class="toon-diagram-edge-label" x="${ax + 20}" y="${ay + 5}">${esc(e.label)}</text>` : ""}`;
+  }).join("");
+  const legend = o.legend === false || kinds.size === 0 ? "" : `<ul class="toon-diagram-legend" aria-label="Line kinds">${[...kinds].map((k) => `<li><svg viewBox="0 0 56 6" width="56" height="6" aria-hidden="true" focusable="false"><path class="toon-diagram-edge-${k}" d="M2 3H54"/></svg>${esc(DIAGRAM_KIND[k].word)}</li>`).join("")}</ul>`;
+  const list = `<ol class="toon-diagram-steps" aria-label="${esc(o.label.trim())}, in words">${o.steps.map((s) => `<li>${esc(s.trim())}</li>`).join("")}</ol>`;
+  return `<figure class="toon-diagram${o.cls ? " " + esc(o.cls) : ""}"><svg class="toon-diagram-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label.trim())}. The steps are listed below the picture." focusable="false">${zones}${edges}${nodes}</svg>${legend}${list}</figure>`;
+};
+var FLOW_ARROW = { request: "→", login: "→", redirect: "⇢", secret: "⋯→" };
+var flowSteps = (steps, o) => {
+  if (!o.label?.trim())
+    throw new Error("flowSteps: label is required");
+  if (!Array.isArray(steps) || steps.length === 0)
+    throw new Error("flowSteps: pass at least one step");
+  const items = steps.map((s, i) => {
+    const to = Array.isArray(s.to) ? s.to : [s.to];
+    if (!s.from?.trim() || to.length === 0 || to.some((t) => !t?.trim()) || !s.text?.trim())
+      throw new Error("flowSteps: each step needs from, to and text");
+    const kind = s.kind ?? "request";
+    if (!Object.hasOwn(FLOW_ARROW, kind))
+      throw new Error(`flowSteps: unknown kind ${JSON.stringify(String(kind))}`);
+    const route = [s.from, ...to].map((n) => `<b>${esc(n)}</b>`).join(`<span class="toon-flow-arrow"><span aria-hidden="true">${FLOW_ARROW[kind]}</span><span class="toon-flow-to"> to </span></span>`);
+    return `<li class="toon-flow-step"><span class="toon-flow-n" aria-hidden="true">${i + 1}</span><div><div class="toon-flow-route">${route}</div><p>${esc(s.text)} <span class="toon-flow-kind">${esc(kind === "secret" ? "secret read" : kind)}</span></p></div></li>`;
+  }).join("");
+  return `<ol class="toon-flow${o.cls ? " " + esc(o.cls) : ""}" role="list" aria-label="${esc(o.label.trim())}">${items}</ol>`;
+};
 // tokens/toonish.tokens.json
 var toonish_tokens_default = {
   $description: "Toonish design tokens in the W3C Design Tokens format (2025.10). Structure comes from the PeteDio house tokens; colour is the deliberate break from that set. Every fill carries ink text, which keeps contrast at 5.1:1 or better.",
@@ -1288,7 +1423,11 @@ var preset = {
 var preset_default = preset;
 export {
   BADGE,
+  DEFAULT_ICON_THEME,
   HEX,
+  ICON_NAMES,
+  ICON_THEMES,
+  ICON_THEME_ATTR,
   PAIR,
   badge,
   bars,
@@ -1297,11 +1436,15 @@ export {
   chip,
   deck,
   delta,
+  diagram,
   disclosure,
   esc,
   figure,
   fitSize,
+  flowSteps,
   gears,
+  icon,
+  iconTheme,
   initToonish,
   kicker,
   letters,
@@ -1314,6 +1457,7 @@ export {
   row,
   scale,
   scaleAxis,
+  setIconTheme,
   settingsMenu,
   sfx,
   shot,

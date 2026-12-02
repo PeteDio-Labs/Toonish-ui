@@ -5,7 +5,29 @@
 // and a shared dialog that shows another page's <article>. If <dialog> is missing or the fetch fails, a link keeps
 // working as a plain link.
 
+import { DEFAULT_ICON_THEME, ICON_THEMES, ICON_THEME_ATTR, type IconTheme } from './icon-themes.ts';
+
 const started = new WeakSet<Document>();
+const ICON_THEME_KEY = 'toon-icon-theme';
+
+/** The icon theme in force on an element: its own or its nearest ancestor's `data-icon-theme`, else the default. */
+export function iconTheme(el: Element = document.documentElement): IconTheme {
+  const v = el.closest(`[${ICON_THEME_ATTR}]`)?.getAttribute(ICON_THEME_ATTR);
+  return (ICON_THEMES as readonly string[]).includes(v ?? '') ? (v as IconTheme) : DEFAULT_ICON_THEME;
+}
+
+/**
+ * Switches the icon theme for a page, or for one subtree when you pass an element. A name that is not in `ICON_THEMES` throws.
+ * On the page root the choice is kept in `localStorage`, and `initToonish` restores it. Storage can be blocked, so a failure to save is not an error.
+ */
+export function setIconTheme(theme: IconTheme, el: Element = document.documentElement): void {
+  if (!(ICON_THEMES as readonly string[]).includes(theme)) throw new Error(`setIconTheme: unknown theme ${JSON.stringify(String(theme))}. Known: ${ICON_THEMES.join(', ')}`);
+  el.setAttribute(ICON_THEME_ATTR, theme);
+  if (el === el.ownerDocument.documentElement) {
+    try { localStorage.setItem(ICON_THEME_KEY, theme); } catch { /* blocked storage: the theme still applies for this page */ }
+  }
+}
+
 
 /** Drops inline event handlers and javascript: URLs from markup fetched into the shared modal. */
 function clean(node: Node): Node {
@@ -287,6 +309,14 @@ export function initToonish(root: Document = document): void {
   if (started.has(root)) return;
   started.add(root);
   const html = root.documentElement;
+
+  // Icon theme: restore a saved choice unless the page set one itself.
+  if (!html.hasAttribute(ICON_THEME_ATTR)) {
+    try {
+      const saved = localStorage.getItem(ICON_THEME_KEY);
+      if (saved && (ICON_THEMES as readonly string[]).includes(saved)) html.setAttribute(ICON_THEME_ATTR, saved);
+    } catch { /* blocked storage */ }
+  }
 
   // Scroll reveal: blocks rise into view the first time they appear. Blocks already in view at load stay put.
   if ('IntersectionObserver' in window) {

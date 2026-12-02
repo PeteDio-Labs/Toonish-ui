@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { group } from '../src/tokens.ts';
-import { HEX, badge, bars, burst, chip, esc, figure, fitSize, letters, row, button, shot, speedLines, stat, kicker, strip, list, skipLink, steps, sfx, deck, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, gears, settingsMenu, buildBadge, appbar, brief, statusRow, cells as miniCells, cycle, segmented } from '../src/markup.ts';
+import { HEX, badge, bars, burst, chip, esc, figure, fitSize, letters, row, button, shot, speedLines, stat, kicker, strip, list, skipLink, steps, sfx, deck, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, gears, settingsMenu, buildBadge, appbar, brief, statusRow, cells as miniCells, cycle, segmented, icon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
+import type { IconName, IconTone } from '../src/markup.ts';
 
 test('esc escapes the five HTML characters', () => {
   expect(esc(`<a href="x">&'`)).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
@@ -870,4 +871,66 @@ test('segmented escapes every string and throws on bad input', () => {
   expect(() => segmented({ label: 'x', items: [{ text: 'a', value: 'a' }, { text: 'b', value: 'b' }] })).toThrow('exactly one');
   expect(() => segmented({ label: 'x', items: [{ text: 'a', value: 'a', pressed: true }, { text: 'b', value: 'b', pressed: true }] })).toThrow('exactly one');
   expect(() => segmented({ label: 'x', items: [{ ...ok[0]!, count: -1 }, ok[1]!] })).toThrow('count');
+});
+
+test('icon draws one named svg, hidden from a screen reader unless labelled', () => {
+  const h = icon('vault');
+  expect(h).toContain('data-icon="vault"');
+  expect(h).toContain('aria-hidden="true"');
+  expect(h).toContain('toon-icon-shadow');
+  expect(icon('user', { label: 'Person' })).toContain('role="img" aria-label="Person"');
+  expect(icon('user', { tone: 'alert' })).toContain('data-tone="alert"');
+});
+
+test('icon throws on an unknown name or tone and escapes its strings', () => {
+  expect(() => icon('nope' as IconName)).toThrow('unknown icon');
+  expect(() => icon('user', { tone: 'x' as IconTone })).toThrow('unknown tone');
+  const h = icon('user', { label: EVIL, cls: EVIL });
+  expect(h).not.toContain('<script');
+  expect(ICON_NAMES.length).toBe(20);
+});
+
+test('a button icon name draws the themed icon, and a custom svg is still accepted', () => {
+  expect(button({ label: 'Back', direction: 'back' })).toContain('data-icon="arrow-left"');
+  expect(button({ label: 'Add', icon: 'plus' })).toContain('data-icon="plus"');
+  expect(button({ label: 'Mine', icon: '<svg viewBox="0 0 4 4"><path d="M0 0"/></svg>' })).toContain('viewBox="0 0 4 4"');
+});
+
+test('diagram writes the picture and the same flow in words, and throws without either', () => {
+  const ok = { label: 'Flow', width: 360, height: 200, nodes: [{ title: 'A', x: 10, y: 10, w: 100, h: 50 }, { title: 'B', x: 200, y: 10, w: 100, h: 50, icon: 'lock' as const }], edges: [{ n: 1, kind: 'secret' as const, points: [[110, 35], [198, 35]] as [number, number][] }], steps: ['A reads from B.'] };
+  const h = diagram(ok);
+  expect(h).toContain('role="img"');
+  expect(h).toContain('<ol class="toon-diagram-steps"');
+  expect(h).toContain('secret read');
+  expect(h).not.toContain('<marker');
+  expect(() => diagram({ ...ok, label: ' ' })).toThrow('label is required');
+  expect(() => diagram({ ...ok, steps: [] })).toThrow('steps are required');
+  expect(() => diagram({ ...ok, nodes: [] })).toThrow('at least one node');
+  expect(() => diagram({ ...ok, width: NaN })).toThrow('finite');
+  expect(() => diagram({ ...ok, edges: [{ n: 1, points: [[0, 0]] }] })).toThrow('two or more points');
+});
+
+test('diagram escapes every string', () => {
+  const h = diagram({ label: EVIL, width: 100, height: 100, zones: [{ label: EVIL, x: 0, y: 0, w: 50, h: 50 }], nodes: [{ title: EVIL, sub: EVIL, x: 0, y: 0, w: 40, h: 40 }], edges: [{ n: 1, label: EVIL, points: [[0, 0], [9, 9]] }], steps: [EVIL], cls: EVIL });
+  expect(h).not.toContain('<script');
+  expect(h).not.toContain('<img');
+});
+
+test('flowSteps writes an ordered list with the kind as a word', () => {
+  const h = flowSteps([{ from: 'A', to: ['B', 'C'], text: 'Hi.', kind: 'secret' }], { label: 'Flow' });
+  expect(h).toContain('<ol class="toon-flow"');
+  expect(h).toContain('secret read');
+  expect(h).toContain('aria-hidden="true">1<');
+  expect(() => flowSteps([], { label: 'x' })).toThrow('at least one');
+  expect(() => flowSteps([{ from: '', to: 'B', text: 't' }], { label: 'x' })).toThrow('from, to and text');
+  expect(flowSteps([{ from: EVIL, to: EVIL, text: EVIL }], { label: EVIL })).not.toContain('<script');
+});
+
+test('diagram refuses an edge number past the last step, and flowSteps reads "to" aloud', () => {
+  const base = { label: 'Flow', width: 100, height: 100, nodes: [{ title: 'A', x: 0, y: 0, w: 40, h: 40 }], steps: ['One.'] };
+  expect(() => diagram({ ...base, edges: [{ n: 2, points: [[0, 0], [9, 9]] }] })).toThrow('number of steps');
+  const h = flowSteps([{ from: 'A', to: 'B', text: 't' }], { label: 'x' });
+  expect(h).toContain('role="list"');
+  expect(h).toContain('toon-flow-to');
+  expect(h).not.toContain('aria-label="to"');
 });

@@ -91,8 +91,43 @@ export interface ListOptions {
 /** A panel of rows. A `div` with grid layout loses its list semantics in some readers, so the helper sets `role="list"`. Pass rows from `row()`. */
 export declare const list: (rows: string[], o: ListOptions) => string;
 export type ButtonKind = 'primary' | 'secondary' | 'accent' | 'danger';
-declare const BUTTON_ICON: Record<string, string>;
-export type ButtonIcon = keyof typeof BUTTON_ICON;
+/** Which accent a comic-theme icon fills with. It groups icons by what they are, so a diagram reads by kind. */
+export type IconTone = 'ui' | 'actor' | 'service' | 'secure' | 'alert';
+declare const ICONS: {
+    readonly 'arrow-left': readonly ["ui", "<path d=\"M20 12H4M10 6l-6 6 6 6\"/>"];
+    readonly 'arrow-right': readonly ["ui", "<path d=\"M4 12h16M14 6l6 6-6 6\"/>"];
+    readonly plus: readonly ["ui", "<path d=\"M12 4v16M4 12h16\"/>"];
+    readonly check: readonly ["ui", "<path d=\"M4 12.5l5 5L20 6.5\"/>"];
+    readonly external: readonly ["ui", "<path d=\"M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9\"/>"];
+    readonly redirect: readonly ["ui", "<path d=\"M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4\"/>"];
+    readonly user: readonly ["actor", "<circle cx=\"12\" cy=\"8\" r=\"4\" %B/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z\" %B/>"];
+    readonly agent: readonly ["actor", "<rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"3\" %B/><path d=\"M12 8V5M3 12v4M21 12v4M9.5 16.5h5\"/><circle cx=\"12\" cy=\"3.7\" r=\"1.4\"/><circle cx=\"9\" cy=\"13\" r=\".6\"/><circle cx=\"15\" cy=\"13\" r=\".6\"/>"];
+    readonly browser: readonly ["actor", "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\" %B/><path d=\"M3 9h18M6.5 6.5h.1M9.5 6.5h.1\"/>"];
+    readonly service: readonly ["service", "<rect x=\"4\" y=\"4\" width=\"16\" height=\"6\" rx=\"1.5\" %B/><rect x=\"4\" y=\"14\" width=\"16\" height=\"6\" rx=\"1.5\" %B/><path d=\"M8 7h.1M8 17h.1M12 7h5M12 17h5\"/>"];
+    readonly database: readonly ["service", "<path d=\"M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3z\" %B/><path d=\"M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/>"];
+    readonly cloud: readonly ["service", "<path d=\"M7 18a4 4 0 01-.5-8 5.5 5.5 0 0110.7 1.2A3.4 3.4 0 0117 18z\" %B/>"];
+    readonly lab: readonly ["service", "<path d=\"M3 11l9-7 9 7v9H3z\" %B/><path d=\"M9 20v-6h6v6\"/>"];
+    readonly tunnel: readonly ["service", "<path d=\"M3 20v-8a9 9 0 0118 0v8z\" %B/><path d=\"M8 20v-8a4 4 0 018 0v8\"/>"];
+    readonly identity: readonly ["secure", "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" %B/><circle cx=\"9\" cy=\"11\" r=\"2.2\"/><path d=\"M5.5 16.5c.6-2 2-2.8 3.5-2.8s2.9.8 3.5 2.8M15 10h4M15 14h3\"/>"];
+    readonly vault: readonly ["secure", "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\" %B/><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 9.5V12l1.8 1M6 20v1.5M18 20v1.5\"/>"];
+    readonly lock: readonly ["secure", "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\" %B/><path d=\"M8 11V8a4 4 0 018 0v3M12 15v2\"/>"];
+    readonly key: readonly ["secure", "<circle cx=\"8\" cy=\"15\" r=\"4\" %B/><path d=\"M11 12.2L20 3.2M17 6.2l3 3M14 9.2l2.5 2.5\"/>"];
+    readonly shield: readonly ["secure", "<path d=\"M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z\" %B/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/>"];
+    readonly alert: readonly ["alert", "<path d=\"M12 3l10 18H2z\" %B/><path d=\"M12 10v5M12 18h.1\"/>"];
+};
+export type IconName = keyof typeof ICONS;
+/** Every icon name, in drawing order. */
+export declare const ICON_NAMES: IconName[];
+export interface IconOptions {
+    /** Which accent the comic theme fills the icon with. Defaults to the icon's own group. */
+    tone?: IconTone;
+    /** Gives the icon a role and a name. Leave it out for decoration, which is the usual case: the text beside the icon says it. */
+    label?: string;
+    /** Extra classes. */
+    cls?: string;
+}
+export declare const icon: (name: IconName, o?: IconOptions) => string;
+export type ButtonIcon = IconName;
 export interface ButtonOptions {
     /** The words on the button. Required, because the icon is decoration. */
     label: string;
@@ -798,4 +833,82 @@ export interface CycleOptions {
  * the share of the cycle already gone, and "behind" when it is not. The words are in the meter's spoken value, so the marker is not the only cue.
  */
 export declare const cycle: (o: CycleOptions) => string;
+/** How a connector is drawn and spoken: a solid line, a dashed line or a dotted line. The kind is also text, so a line style is never the only cue. */
+export type DiagramKind = 'request' | 'redirect' | 'secret';
+export interface DiagramNode {
+    /** The name written in the box. */
+    title: string;
+    /** A second line in muted mono. */
+    sub?: string;
+    /** Left, top, width and height in the diagram's own units. */
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    /** `box` is a rounded rectangle, `actor` is a pill for a person or agent, `store` has a heavier base for data. */
+    shape?: 'box' | 'actor' | 'store';
+    /** An icon name, drawn at the left of the box. */
+    icon?: IconName;
+}
+export interface DiagramZone {
+    label: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    /** A solid edge says you trust what is inside. A dashed edge, the default, says you do not. */
+    trusted?: boolean;
+}
+export interface DiagramEdge {
+    /** Two or more `[x, y]` points. The arrowhead is at the last one. */
+    points: [number, number][];
+    kind?: DiagramKind;
+    /** The step number in the badge. It matches the order of `steps`. */
+    n: number;
+    /** A short word drawn beside the badge. */
+    label?: string;
+    /** Where the badge sits. It defaults to the middle of the first segment. */
+    at?: [number, number];
+}
+export interface DiagramOptions {
+    /** What the diagram shows. Required, because it is the picture's accessible name. */
+    label: string;
+    /** The drawing's own units. Keep the width at 300 or less: a 390 px phone leaves about 300 px for a diagram in a panel, and text is drawn in these units, so a wider drawing shrinks below 12 px. */
+    width: number;
+    height: number;
+    zones?: DiagramZone[];
+    nodes: DiagramNode[];
+    edges?: DiagramEdge[];
+    /** The same flow in words, in order. Required: the picture is not the only carrier of the meaning. */
+    steps: string[];
+    /** Draw a legend of the line kinds the edges use. Defaults to true. */
+    legend?: boolean;
+    cls?: string;
+}
+/**
+ * A diagram of nodes, zones and numbered connectors, as one inline `<svg>` plus an ordered list that says the same thing in words.
+ * You place each shape: the helper draws, escapes and labels, and does not lay out. Colour is not the only cue: the line style,
+ * the number and the words carry the meaning.
+ */
+export declare const diagram: (o: DiagramOptions) => string;
+export interface FlowStep {
+    /** Who starts the step. */
+    from: string;
+    /** Who receives it. Pass more than one to show a chain. */
+    to: string | string[];
+    /** What happens, in a sentence. */
+    text: string;
+    /** The line kind. It sets the arrow glyph and is written as a word. */
+    kind?: DiagramKind | 'login';
+}
+export interface FlowStepsOptions {
+    /** What the flow is. Required: it names the list. */
+    label: string;
+    cls?: string;
+}
+/**
+ * A flow as numbered step cards: who talks to whom, then what is said. It is plain HTML, so it works in any browser and reads aloud
+ * in order. The number is decoration because the list gives the order, and the kind is a word.
+ */
+export declare const flowSteps: (steps: FlowStep[], o: FlowStepsOptions) => string;
 export {};
