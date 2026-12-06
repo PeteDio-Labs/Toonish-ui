@@ -5,7 +5,6 @@
 ```
 tokens/toonish.tokens.json ──┬─> dist/tokens.css     (--toon-* variables)
                              ├─> dist/theme.css      (Tailwind v4 @theme)
-                             ├─> dist/preset.js      (legacy Tailwind v3 preset)
                              └─> dist/tokens.json    (resolved values)
 src/components.css ──────────────> dist/toonish.css, dist/toonish.min.css
 src/behaviour.ts   ──────────────> dist/toonish.js, dist/index.js
@@ -27,7 +26,7 @@ bun add github:PeteDio-Labs/toonish-ui#<tag-or-commit>
 
 This is the one rule that lives here: the portfolio pins a commit while the kit is `0.x`. A merge to the kit's `main` does not reach the site until the pin moves. When a site needs a kit change, open a pull request in that site that bumps the pin.
 
-Three ways to use the files are in the [README](../README.md): plain CSS and script, and Tailwind v4 (the full entry file and the theme). The Tailwind v3 preset is legacy.
+Three ways to use the files are in the [README](../README.md): plain CSS and script, and Tailwind v4 (the full entry file and the theme).
 
 ## How pdlab.dev deploys
 

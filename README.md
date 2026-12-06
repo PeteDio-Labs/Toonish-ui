@@ -12,7 +12,7 @@ Start with the [design docs](docs/README.md): [principles](docs/principles.md) (
 
 The package ships:
 
-- **Tokens** in the W3C Design Tokens format (`tokens/toonish.tokens.json`), built to CSS variables, a Tailwind v4 `@theme`, a legacy Tailwind v3 preset and JSON.
+- **Tokens** in the W3C Design Tokens format (`tokens/toonish.tokens.json`), built to CSS variables, a Tailwind v4 `@theme`, and JSON.
 - **Component CSS** (`toon-btn`, `toon-card`, `toon-modal` and more) as plain CSS. It needs no Tailwind.
 - **A small script** for modals, toggle groups and scroll reveal. No framework.
 - **TypeScript helpers** that return markup for the lettered display type, bursts and speed lines.
@@ -66,7 +66,7 @@ It adds the `toon-*` colours, `font-display`, `font-comic`, `font-body`, the typ
 
 ## Tailwind v3
 
-The kit no longer builds on Tailwind v3. `toonish-ui/preset` is still exported for a v3 config, but nothing in the kit's build or tests exercises it, and the full entry file needs v4. Use the precompiled `toonish.css`, or upgrade.
+The kit no longer builds on Tailwind v3. The `toonish-ui/preset` export is gone as of 0.8.7. The full entry file needs v4. Use the precompiled `toonish.css`, or upgrade.
 
 ## TypeScript helpers
 

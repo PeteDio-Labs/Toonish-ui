@@ -1,4 +1,4 @@
-// Reads the DTCG token file into plain CSS strings. The preset and the Tailwind v4 theme both build from this,
+// Reads the DTCG token file into plain CSS strings. The Tailwind v4 theme builds from this,
 // so there is one source for every value. Types follow the shapes used in tokens/toonish.tokens.json.
 import tokenFile from '../tokens/toonish.tokens.json' with { type: 'json' };
 

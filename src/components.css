@@ -1,4 +1,4 @@
-/* toonish-ui components. Tokens come from the preset (src/preset.ts), built from tokens/toonish.tokens.json. */
+/* toonish-ui components. Tokens come from the Tailwind v4 theme, built from tokens/toonish.tokens.json. */
 
 @layer base {
   /* A tilted panel, a corner disc, a spinning burst or a card mid pop-in may reach past the gutter. A phone browser
