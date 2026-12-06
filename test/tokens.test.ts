@@ -1,38 +1,5 @@
 import { expect, test } from 'bun:test';
-import preset from '../src/preset.ts';
 import { group } from '../src/tokens.ts';
-
-const ext = preset.theme.extend;
-
-// The values below are the ones tailwind.config.js held in pdlabs-portfolio before the extraction. A change to a
-// token must change this file on purpose.
-test('the preset keeps every value the portfolio config held', () => {
-  expect(ext.colors.toon).toEqual({ ground: '#0c1240', ink: '#0a0a1f', paper: '#eceff3', blue: '#5f8dff', red: '#ff4b3e', yellow: '#ff94c8', violet: '#a995f0', 'blue-text': '#2a57d6', 'red-text': '#b3261b', 'violet-text': '#6b4fd6', 'yellow-text': '#b3236f', green: '#4ccf8f', 'green-text': '#0f6e42', muted: '#4a4d78', mist: '#b9bde0', rule: '#d3d8e0' });
-  expect(ext.fontFamily).toEqual({
-    display: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
-    comic: ['Bangers', '"Arial Black"', 'Impact', 'sans-serif'],
-    body: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
-    mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
-  });
-  expect(ext.fontSize).toEqual({
-    caption2: '11px', caption1: '12px', footnote: '13px', subhead: '15px', body: '17px', title3: '20px', title2: '22px', title1: '28px',
-    display2: 'clamp(32px,5.5vw,52px)', display1: 'clamp(44px,10vw,104px)', hero: 'clamp(52px,10vw,144px)',
-  });
-  expect(ext.spacing).toEqual({ s1: '4px', s2: '8px', s3: '12px', s4: '16px', s5: '20px', s6: '24px', s8: '32px' });
-  expect(ext.borderRadius).toEqual({ group: '12px', card: '16px', hero: '24px', sheet: '28px', toon: '10px' });
-  expect(ext.borderWidth).toEqual({ toon: '2px' });
-  expect(ext.boxShadow['toon-blue']).toBe('4px 4px 0 #5f8dff');
-  expect(ext.boxShadow['toon-lift']).toBe('6px 7px 0 var(--toon-shadow, #ff4b3e)');
-  expect(ext.boxShadow['toon-press']).toBe('0 0 0 var(--toon-shadow, #ff4b3e)');
-  expect(ext.transitionDuration).toEqual({ fast: '200ms', normal: '300ms', slow: '500ms' });
-  expect(Object.keys(ext.keyframes)).toEqual(['bob', 'squash', 'pop']);
-});
-
-test('easing curves keep their control points', () => {
-  const points = (s: string) => s.match(/cubic-bezier\((.+)\)/)![1]!.split(',').map(Number);
-  expect(points(ext.transitionTimingFunction.spring!)).toEqual([0.175, 0.885, 0.32, 1.275]);
-  expect(points(ext.transitionTimingFunction.bounce!)).toEqual([0.34, 1.8, 0.5, 1]);
-});
 
 test('group() fails loudly on a path that does not exist', () => {
   expect(() => group('colour')).toThrow('does not exist');

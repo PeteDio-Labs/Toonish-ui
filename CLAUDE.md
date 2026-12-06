@@ -4,7 +4,7 @@ The Toonish UI kit as a package. `README.md` covers install and usage. `docs/` h
 
 - **Bun only,** with native `fetch`. No npm, yarn or pnpm.
 - **`dist/` is committed** and `bun run build` regenerates it. CI fails when it is stale. Run `bun run check` before you push.
-- **Tokens have one home:** `tokens/toonish.tokens.json`. The preset, `tokens.css` and `theme.css` all build from it. Do not hand-edit `dist/`.
+- **Tokens have one home:** `tokens/toonish.tokens.json`. `tokens.css` and `theme.css` all build from it. Do not hand-edit `dist/`.
 - **Components use Tailwind v4 syntax:** `@apply` with the `@theme` names, and `var(--color-toon-*)` in place of `theme()`. The build compiles `src/dist.css` with `@tailwindcss/cli`. Tailwind v3 ended in this kit on 2026-11-15 (Pedro's call).
 - **Every helper that returns HTML escapes its input** with `esc()`.
 - **Design philosophy:** read `.claude/skills/design-philosophy/SKILL.md` before you design or review a screen. It holds the reasoning behind these rules.

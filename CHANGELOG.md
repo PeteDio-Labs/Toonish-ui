@@ -5,6 +5,16 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-06
+
+### Removed
+
+- **Breaking:** the Tailwind v3 preset. `toonish-ui/preset`, `dist/preset.js` and the `preset` export from the index are gone. Nothing in the kit's build used them, and no repo in the project imported them. Pedro made the call.
+
+### Notes
+
+- Pedro set this release as 0.8.7, a patch.
+
 ## [0.8.6] - 2026-12-02
 
 ### Added

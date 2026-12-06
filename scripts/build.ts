@@ -68,7 +68,6 @@ for (const s of ['.toon-btn', '.toon-card', 'box-sizing: border-box', '.block {'
 for (const [entry, out, format] of [
   ['src/auto.ts', 'toonish.js', 'iife'],
   ['src/index.ts', 'index.js', 'esm'],
-  ['src/preset.ts', 'preset.js', 'esm'],
   ['src/markup.ts', 'markup.js', 'esm'],
 ] as const) {
   const r = await Bun.build({ entrypoints: [entry], target: 'browser', format, naming: out });
@@ -89,7 +88,7 @@ const must = ['.toon-btn', '.toon-card', '.toon-modal', '.toon-badge', '.toon-na
 const missing = must.filter((s) => !css.includes(s));
 if (missing.length) throw new Error(`dist/toonish.css is missing ${missing.join(', ')}: the safelist or the entry matched nothing`);
 if (/box-sizing:\s*border-box;\s*border-width:\s*0/.test(css)) throw new Error('dist/toonish.css carries the preflight reset, which would reset a consumer page');
-for (const f of ['tokens.css', 'tokens.json', 'theme.css', 'toonish.min.css', 'toonish.js', 'index.js', 'preset.js', 'markup.js', 'types/src/index.d.ts']) {
+for (const f of ['tokens.css', 'tokens.json', 'theme.css', 'toonish.min.css', 'toonish.js', 'index.js', 'markup.js', 'types/src/index.d.ts']) {
   if (Bun.file(`${dist}/${f}`).size === 0) throw new Error(`dist/${f} is missing or empty`);
 }
 const fontUrls = [...css.matchAll(/url\(\.\/fonts\/([^)]+)\)/g)].map((m) => m[1]!);
