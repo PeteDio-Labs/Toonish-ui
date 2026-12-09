@@ -124,3 +124,8 @@ Pedro, 2026-11-19: "When we are doing design mock ups like this you have to give
 4. Is every state shown honestly, including unknown, empty and error?
 5. Is the copy plain, and does `docs/` change with the code?
 6. Is every row and tile very legible, and does a settled look live in the kit, not in the page?
+
+## Retest the rules
+
+A rule here that compensates for a past tool limit, such as a check added only because a
+component once broke, gets retested when the kit changes. Remove it when nothing fails without it.
