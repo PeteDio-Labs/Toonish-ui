@@ -946,4 +946,71 @@ export interface FlowStepsOptions {
  * in order. The number is decoration because the list gives the order, and the kind is a word.
  */
 export declare const flowSteps: (steps: FlowStep[], o: FlowStepsOptions) => string;
+/** The colour of a ring, a glance figure or a timeline mark: `ok` is green, and green only ever says healthy. */
+export type GlanceTone = 'red' | 'blue' | 'violet' | 'ok';
+export interface RingOptions {
+    /** Names the ring for a screen reader, such as "Applications today". Required. */
+    label: string;
+    /** The part done. */
+    value: number;
+    /** The whole. The ring is full when `value` equals it. */
+    total: number;
+    /** One to four characters for the middle of the ring. The default is `value`. */
+    text?: string;
+    /** `sm` is 40 px, `md` is 64 px and `lg` is 96 px. The default is `md`. */
+    size?: 'sm' | 'md' | 'lg';
+    /** The colour of the arc. The default is `blue`. */
+    tone?: GlanceTone;
+}
+/**
+ * A progress ring: an arc of `value` over `total` with a short figure in the middle. It is `role="meter"` and says "2 of 5", so the arc is not
+ * the only carrier of the number. Put the words for the figure beside it as text.
+ */
+export declare const ring: (o: RingOptions) => string;
+/** What happened at one moment. `down` and `warn` need you, `ok` is good news and `info` is a plain note. */
+export type TimelineState = 'down' | 'warn' | 'ok' | 'info';
+export interface TimelineEvent {
+    /** The time as printed, such as "9:48 PM" or "in 28 min". Required. */
+    at: string;
+    /** What happened, in one line. Required. */
+    text: string;
+    /** The default is `info`. */
+    state?: TimelineState;
+    /** An ISO 8601 time for the `<time>` element's `datetime`. Leave it out for a relative time. */
+    datetime?: string;
+}
+export interface TimelineOptions {
+    /** Names the list, such as "Today". Required. */
+    label: string;
+    /** One to twelve events, in the order you want them read. */
+    events: TimelineEvent[];
+}
+/**
+ * A short list of timed events from more than one source, such as today's alerts, approvals and backups. It is an `<ol>`, each event has a
+ * `<time>`, and each mark is a glyph with a spoken word, so a state never rests on colour.
+ */
+export declare const timeline: (o: TimelineOptions) => string;
+export interface GlanceOptions {
+    /** The small heading of the tile, such as "Needs you". It also names the group. Required. */
+    label: string;
+    /** The big figure or word, such as "3" or "1 down". */
+    value?: string;
+    /** The colour of the figure. The default is the tile's text colour. */
+    tone?: GlanceTone;
+    /** One line under the figure. */
+    detail?: string;
+    /** Markup you trust, such as a `ring()`, a `cells()` or a `timeline()`. It is not escaped. */
+    body?: string;
+    /** `sm` is a square, `md` is a wide tile and `lg` is a tall one, in the proportions of a phone's home screen widgets. The default is `sm`. */
+    size?: 'sm' | 'md' | 'lg';
+    /** `paper` is the day tile and `ink` is the night tile. `auto` follows the device's light or dark setting. The default is `paper`. */
+    palette?: 'paper' | 'ink' | 'auto';
+    /** An extra class on the tile. */
+    cls?: string;
+}
+/**
+ * A glance tile: one answer in the shape of a phone widget, with a label, a big figure, one line and room for a small picture. The `ink` palette is
+ * its night mode, and the parts inside it switch to colours that read on ink. Put tiles in `<div class="toon-glances">`.
+ */
+export declare const glance: (o: GlanceOptions) => string;
 export {};

@@ -5,6 +5,18 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.8] - 2026-12-16
+
+### Added
+
+- `glance()` and `toon-glance`: a tile in the proportions of a phone's home screen widgets, with a label, a big figure, one line and a body. Sizes `sm`, `md` and `lg`. The `ink` palette is its night mode, and `auto` follows the device's dark setting. Parts inside an ink tile read their colours from `--toon-on-*` variables. `toon-glances` wraps a set of tiles.
+- `ring()` and `toon-ring`: a progress ring that is a meter and says "2 of 5", in three sizes and four tones.
+- `timeline()` and `toon-timeline`: an ordered list of up to 12 timed events, each with a `<time>`, a glyph and a spoken state word.
+
+### Notes
+
+- Pedro asked for these after the iPhone widget mocks, and set the bump as a patch.
+
 ## [0.8.7] - 2026-12-06
 
 ### Removed

@@ -1800,3 +1800,134 @@ export const flowSteps = (steps: FlowStep[], o: FlowStepsOptions): string => {
   }).join('');
   return `<ol class="toon-flow${o.cls ? ' ' + esc(o.cls) : ''}" role="list" aria-label="${esc(o.label.trim())}">${items}</ol>`;
 };
+
+/** The colour of a ring, a glance figure or a timeline mark: `ok` is green, and green only ever says healthy. */
+export type GlanceTone = 'red' | 'blue' | 'violet' | 'ok';
+const GLANCE_TONES: GlanceTone[] = ['red', 'blue', 'violet', 'ok'];
+const glanceTone = (who: string, t: string): GlanceTone => {
+  if (!GLANCE_TONES.includes(t as GlanceTone)) throw new Error(`${who}: unknown tone "${t}": use ${GLANCE_TONES.join(', ')}`);
+  return t as GlanceTone;
+};
+
+export interface RingOptions {
+  /** Names the ring for a screen reader, such as "Applications today". Required. */
+  label: string;
+  /** The part done. */
+  value: number;
+  /** The whole. The ring is full when `value` equals it. */
+  total: number;
+  /** One to four characters for the middle of the ring. The default is `value`. */
+  text?: string;
+  /** `sm` is 40 px, `md` is 64 px and `lg` is 96 px. The default is `md`. */
+  size?: 'sm' | 'md' | 'lg';
+  /** The colour of the arc. The default is `blue`. */
+  tone?: GlanceTone;
+}
+
+/**
+ * A progress ring: an arc of `value` over `total` with a short figure in the middle. It is `role="meter"` and says "2 of 5", so the arc is not
+ * the only carrier of the number. Put the words for the figure beside it as text.
+ */
+export const ring = (o: RingOptions): string => {
+  if (!o.label?.trim()) throw new Error('ring: label is required');
+  for (const [k, v] of [['value', o.value], ['total', o.total]] as const) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Error(`ring: ${k} must be a number of 0 or more, got ${String(v)}`);
+  }
+  if (o.total <= 0) throw new Error('ring: total must be above 0');
+  if (o.value > o.total) throw new Error(`ring: value (${o.value}) is above total (${o.total})`);
+  const size = o.size ?? 'md';
+  if (!['sm', 'md', 'lg'].includes(size)) throw new Error(`ring: unknown size "${String(size)}": use sm, md or lg`);
+  const tone = glanceTone('ring', o.tone ?? 'blue');
+  const text = (o.text ?? String(o.value)).trim();
+  if (!text || text.length > 4) throw new Error('ring: text must be one to four characters');
+  const arc = num((o.value / o.total) * 100);
+  return `<span class="toon-ring toon-ring-${size} toon-ring-${tone}" role="meter" aria-label="${esc(o.label.trim())}" aria-valuemin="0" aria-valuenow="${o.value}" aria-valuemax="${o.total}" aria-valuetext="${esc(`${o.value} of ${o.total}`)}">` +
+    `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="toon-ring-track" cx="20" cy="20" r="16"/>` +
+    `${o.value > 0 ? `<circle class="toon-ring-arc" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${arc} 100" transform="rotate(-90 20 20)"/>` : ''}</svg>` +
+    `<span class="toon-ring-text" aria-hidden="true">${esc(text)}</span></span>`;
+};
+
+/** What happened at one moment. `down` and `warn` need you, `ok` is good news and `info` is a plain note. */
+export type TimelineState = 'down' | 'warn' | 'ok' | 'info';
+const TIMELINE: Record<TimelineState, { glyph: string; word: string }> = {
+  down: { glyph: '✕', word: 'Down' },
+  warn: { glyph: '!', word: 'Needs you' },
+  ok: { glyph: '✓', word: 'Ok' },
+  info: { glyph: '•', word: 'Note' },
+};
+export interface TimelineEvent {
+  /** The time as printed, such as "9:48 PM" or "in 28 min". Required. */
+  at: string;
+  /** What happened, in one line. Required. */
+  text: string;
+  /** The default is `info`. */
+  state?: TimelineState;
+  /** An ISO 8601 time for the `<time>` element's `datetime`. Leave it out for a relative time. */
+  datetime?: string;
+}
+export interface TimelineOptions {
+  /** Names the list, such as "Today". Required. */
+  label: string;
+  /** One to twelve events, in the order you want them read. */
+  events: TimelineEvent[];
+}
+
+/**
+ * A short list of timed events from more than one source, such as today's alerts, approvals and backups. It is an `<ol>`, each event has a
+ * `<time>`, and each mark is a glyph with a spoken word, so a state never rests on colour.
+ */
+export const timeline = (o: TimelineOptions): string => {
+  if (!o.label?.trim()) throw new Error('timeline: label is required');
+  if (!o.events.length) throw new Error('timeline: at least one event is required');
+  if (o.events.length > 12) throw new Error('timeline: at most 12 events: show the newest and link to the rest');
+  const items = o.events.map((e) => {
+    if (!e.at?.trim()) throw new Error('timeline: at is required');
+    if (!e.text?.trim()) throw new Error('timeline: text is required');
+    const state = e.state ?? 'info';
+    if (!Object.hasOwn(TIMELINE, state)) throw new Error(`timeline: unknown state "${String(state)}": use down, warn, ok or info`);
+    const t = TIMELINE[state];
+    const dt = e.datetime?.trim() ? ` datetime="${esc(e.datetime.trim())}"` : '';
+    return `<li class="toon-timeline-item toon-timeline-${state}"><time class="toon-timeline-at"${dt}>${esc(e.at.trim())}</time>` +
+      `<span class="toon-timeline-mark" aria-hidden="true">${t.glyph}</span><span class="toon-timeline-text"><span class="toon-timeline-word">${t.word}: </span>${esc(e.text.trim())}</span></li>`;
+  });
+  return `<ol class="toon-timeline" aria-label="${esc(o.label.trim())}">${items.join('')}</ol>`;
+};
+
+export interface GlanceOptions {
+  /** The small heading of the tile, such as "Needs you". It also names the group. Required. */
+  label: string;
+  /** The big figure or word, such as "3" or "1 down". */
+  value?: string;
+  /** The colour of the figure. The default is the tile's text colour. */
+  tone?: GlanceTone;
+  /** One line under the figure. */
+  detail?: string;
+  /** Markup you trust, such as a `ring()`, a `cells()` or a `timeline()`. It is not escaped. */
+  body?: string;
+  /** `sm` is a square, `md` is a wide tile and `lg` is a tall one, in the proportions of a phone's home screen widgets. The default is `sm`. */
+  size?: 'sm' | 'md' | 'lg';
+  /** `paper` is the day tile and `ink` is the night tile. `auto` follows the device's light or dark setting. The default is `paper`. */
+  palette?: 'paper' | 'ink' | 'auto';
+  /** An extra class on the tile. */
+  cls?: string;
+}
+
+/**
+ * A glance tile: one answer in the shape of a phone widget, with a label, a big figure, one line and room for a small picture. The `ink` palette is
+ * its night mode, and the parts inside it switch to colours that read on ink. Put tiles in `<div class="toon-glances">`.
+ */
+export const glance = (o: GlanceOptions): string => {
+  if (!o.label?.trim()) throw new Error('glance: label is required');
+  const size = o.size ?? 'sm';
+  if (!['sm', 'md', 'lg'].includes(size)) throw new Error(`glance: unknown size "${String(size)}": use sm, md or lg`);
+  const palette = o.palette ?? 'paper';
+  if (!['paper', 'ink', 'auto'].includes(palette)) throw new Error(`glance: unknown palette "${String(palette)}": use paper, ink or auto`);
+  if (!o.value?.trim() && !o.body?.trim()) throw new Error('glance: pass a value, a body or both');
+  const tone = o.tone ? ` toon-glance-value-${glanceTone('glance', o.tone)}` : '';
+  const value = o.value?.trim() ? `<p class="toon-glance-value${tone}">${esc(o.value.trim())}</p>` : '';
+  const detail = o.detail?.trim() ? `<p class="toon-glance-detail">${esc(o.detail.trim())}</p>` : '';
+  const body = o.body?.trim() ? `<div class="toon-glance-body">${o.body}</div>` : '';
+  const cls = o.cls?.trim() ? ` ${esc(o.cls.trim())}` : '';
+  return `<div class="toon-glance toon-glance-${size} toon-glance-${palette}${cls}" role="group" aria-label="${esc(o.label.trim())}">` +
+    `<p class="toon-glance-label" aria-hidden="true">${esc(o.label.trim())}</p>${value}${detail}${body}</div>`;
+};

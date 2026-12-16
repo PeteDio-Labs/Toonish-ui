@@ -1,6 +1,6 @@
 // A test page that shows every component once. It is a fixture for the browser test, not documentation:
 // the kit's documentation is docs/components.md. The portfolio's kit page was removed on 2026-11-14.
-import { badge, bars, burst, chip, esc, figure, deck, kicker, letters, list, row, button, skipLink, shot, speedLines, stat, steps, strip, sfx, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, settingsMenu, buildBadge, appbar, brief, statusRow, cells, cycle, segmented, caseList, icon as themedIcon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
+import { badge, bars, burst, chip, esc, figure, deck, kicker, letters, list, row, button, skipLink, shot, speedLines, stat, steps, strip, sfx, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, settingsMenu, buildBadge, appbar, brief, statusRow, cells, cycle, ring, timeline, glance, segmented, caseList, icon as themedIcon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
 
 const icon = (d: string) => `<svg viewBox="0 0 20 20" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -131,6 +131,19 @@ ${list([
   statusRow({ state: 'unknown', lead: 'Services', stateText: '2 unknown', title: '18 of 21 up, none down', sub: '2 probes have no fresh reading. That is not the same as up.', visual: cells({ label: 'Services', cells: [...Array<'ok'>(18).fill('ok'), 'unknown', 'unknown', 'unknown'] }), fact: '18 / 21', href: '#top-of-now' }),
   statusRow({ state: 'ok', lead: 'Alerts', title: 'Nothing new in 6 hours', sub: '3 old alerts are acknowledged.', iconTone: 'mist', fact: '0 new', href: '#top-of-now' }),
 ], { label: 'Systems, worst first' }).replace('<div class="toon-list', '<div id="status-rows" class="toon-list')}
+</section>
+<section id="glance"><h2 class="toon-heading">Glance tiles</h2>
+${(['paper', 'ink'] as const).map((palette) => `<div class="toon-glances" id="glances-${palette}" style="margin:12px 0 20px">${[
+  glance({ label: 'Needs you', value: '3', tone: 'red', detail: 'Vault tap, 28 min left', palette }),
+  glance({ label: 'Lab', value: 'All clear', tone: 'ok', detail: '14 of 14 up', body: cells({ label: 'Last 12 hours', cells: Array<'ok'>(12).fill('ok') }), palette }),
+  glance({ label: 'Today', size: 'md', palette, body: `<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between">${ring({ label: 'Cleared today', value: 5, total: 8, text: '3', tone: 'red' })}${ring({ label: 'Services up', value: 13, total: 14, tone: 'ok' })}${ring({ label: 'Applications today', value: 2, total: 5 })}${ring({ label: 'Cycle', value: 0, total: 5, tone: 'violet', size: 'sm' })}${ring({ label: 'Week', value: 4, total: 4, tone: 'violet', size: 'lg', text: '100%' })}</div>` }),
+  glance({ label: 'Today, in order', size: 'lg', palette, value: '1 down', tone: 'red', detail: 'qbittorrent, 12 min', body: timeline({ label: 'Today', events: [
+    { at: 'in 28 min', text: 'Vault apply tap expires', state: 'warn' },
+    { at: '9:48 PM', text: 'qbittorrent stopped answering', state: 'down', datetime: '2026-12-16T02:48:00Z' },
+    { at: '2:15 PM', text: 'Second application sent' },
+    { at: '6:00 AM', text: 'Backups finished, all good', state: 'ok', datetime: '2026-12-15T11:00:00Z' },
+  ] }) }),
+].join('')}</div>`).join('')}
 </section>
 <section id="tabs-demo"><h2 class="toon-heading">Tabs</h2>
 ${tabpanel('tab-board', '<p>Board panel.</p>')}${tabpanel('tab-brief', '<p>Brief panel.</p>')}${tabpanel('tab-record', '<p>Record panel.</p>')}
