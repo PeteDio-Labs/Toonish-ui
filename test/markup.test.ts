@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { group } from '../src/tokens.ts';
-import { HEX, badge, bars, burst, chip, esc, figure, fitSize, letters, row, button, shot, speedLines, stat, kicker, strip, list, skipLink, steps, sfx, deck, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, gears, settingsMenu, buildBadge, appbar, brief, statusRow, cells as miniCells, cycle, segmented, caseList, icon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
+import { HEX, badge, bars, burst, chip, esc, figure, fitSize, letters, row, button, shot, speedLines, stat, kicker, strip, list, skipLink, steps, sfx, deck, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, gears, settingsMenu, buildBadge, appbar, brief, statusRow, cells as miniCells, cycle, ring, timeline, glance, segmented, caseList, icon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
 import type { IconName, IconTone } from '../src/markup.ts';
 
 test('esc escapes the five HTML characters', () => {
@@ -956,4 +956,56 @@ test('diagram refuses an edge number past the last step, and flowSteps reads "to
   expect(h).toContain('role="list"');
   expect(h).toContain('toon-flow-to');
   expect(h).not.toContain('aria-label="to"');
+});
+
+test('ring is a meter that says its share, and throws on a bad number, size or tone', () => {
+  const r = ring({ label: 'Applications today', value: 2, total: 5 });
+  expect(r).toContain('role="meter" aria-label="Applications today" aria-valuemin="0" aria-valuenow="2" aria-valuemax="5" aria-valuetext="2 of 5"');
+  expect(r).toContain('class="toon-ring toon-ring-md toon-ring-blue"');
+  expect(r).toContain('stroke-dasharray="40 100"');
+  expect(r).toContain('<span class="toon-ring-text" aria-hidden="true">2</span>');
+  expect(ring({ label: 'x', value: 0, total: 5 })).not.toContain('toon-ring-arc');
+  expect(ring({ label: 'x', value: 5, total: 8, text: '3', tone: 'ok', size: 'lg' })).toContain('toon-ring-lg toon-ring-ok');
+  expect(ring({ label: EVIL, value: 1, total: 2, text: '<b>' }).includes('<b>')).toBe(false);
+  expect(ring({ label: EVIL, value: 1, total: 2 }).includes('<img')).toBe(false);
+  expect(() => ring({ label: ' ', value: 1, total: 2 })).toThrow('label is required');
+  expect(() => ring({ label: 'x', value: 3, total: 2 })).toThrow('above total');
+  expect(() => ring({ label: 'x', value: 1, total: 0 })).toThrow('above 0');
+  expect(() => ring({ label: 'x', value: NaN, total: 2 })).toThrow('value must be');
+  expect(() => ring({ label: 'x', value: 1, total: 2, text: '12345' })).toThrow('one to four');
+  expect(() => ring({ label: 'x', value: 1, total: 2, size: 'xl' as never })).toThrow('unknown size');
+  expect(() => ring({ label: 'x', value: 1, total: 2, tone: 'yellow' as never })).toThrow('unknown tone');
+});
+
+test('timeline is an ordered list with a time, a glyph and a spoken state word per event', () => {
+  const t = timeline({ label: 'Today', events: [{ at: '9:48 PM', text: 'qbittorrent stopped answering', state: 'down', datetime: '2026-12-16T02:48:00Z' }, { at: 'in 28 min', text: 'Tap expires', state: 'warn' }, { at: '6:00 AM', text: 'Backups ok', state: 'ok' }, { at: '7:00 AM', text: 'Brief' }] });
+  expect(t.startsWith('<ol class="toon-timeline" role="list" aria-label="Today">')).toBe(true);
+  expect(t).toContain('<li class="toon-timeline-item toon-timeline-down"><time class="toon-timeline-at" datetime="2026-12-16T02:48:00Z">9:48 PM</time>');
+  expect(t).toContain('<span class="toon-timeline-mark" aria-hidden="true">✕</span><span class="toon-timeline-text"><span class="toon-timeline-word">Down: </span>qbittorrent stopped answering</span>');
+  expect(t).toContain('<time class="toon-timeline-at">in 28 min</time>');
+  expect(t).toContain('Needs you: </span>Tap expires');
+  expect(t).toContain('toon-timeline-info');
+  expect(t.match(/<li /g)!.length).toBe(4);
+  expect(timeline({ label: EVIL, events: [{ at: EVIL, text: EVIL, datetime: EVIL }] }).includes('<img')).toBe(false);
+  expect(() => timeline({ label: ' ', events: [{ at: 'a', text: 'b' }] })).toThrow('label is required');
+  expect(() => timeline({ label: 'x', events: [] })).toThrow('at least one');
+  expect(() => timeline({ label: 'x', events: Array(13).fill({ at: 'a', text: 'b' }) })).toThrow('at most 12');
+  expect(() => timeline({ label: 'x', events: [{ at: ' ', text: 'b' }] })).toThrow('at is required');
+  expect(() => timeline({ label: 'x', events: [{ at: 'a', text: ' ' }] })).toThrow('text is required');
+  expect(() => timeline({ label: 'x', events: [{ at: 'a', text: 'b', state: 'up' as never }] })).toThrow('unknown state');
+});
+
+test('glance is a named group with a label, a figure, a line and a trusted body, in three sizes and three palettes', () => {
+  const g = glance({ label: 'Needs you', value: '3', tone: 'red', detail: 'Vault tap, 28 min left' });
+  expect(g).toBe('<div class="toon-glance toon-glance-sm toon-glance-paper" role="group" aria-label="Needs you"><p class="toon-glance-label" aria-hidden="true">Needs you</p><p class="toon-glance-value toon-glance-value-red">3</p><p class="toon-glance-detail">Vault tap, 28 min left</p></div>');
+  const n = glance({ label: 'Today', size: 'lg', palette: 'ink', body: '<b>trusted</b>', cls: 'mine' });
+  expect(n).toContain('class="toon-glance toon-glance-lg toon-glance-ink mine"');
+  expect(n).toContain('<div class="toon-glance-body"><b>trusted</b></div>');
+  expect(glance({ label: 'x', value: '1', palette: 'auto', size: 'md' })).toContain('toon-glance-md toon-glance-auto');
+  expect(glance({ label: EVIL, value: EVIL, detail: EVIL, cls: EVIL }).includes('<img')).toBe(false);
+  expect(() => glance({ label: ' ', value: '1' })).toThrow('label is required');
+  expect(() => glance({ label: 'x' })).toThrow('a value, a body or both');
+  expect(() => glance({ label: 'x', value: '1', size: 'xl' as never })).toThrow('unknown size');
+  expect(() => glance({ label: 'x', value: '1', palette: 'night' as never })).toThrow('unknown palette');
+  expect(() => glance({ label: 'x', value: '1', tone: 'yellow' as never })).toThrow('unknown tone');
 });

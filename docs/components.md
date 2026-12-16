@@ -51,6 +51,9 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 | `toon-srow` | `role="listitem"` in a `list()`, as one link or as a block with a button | The lead and state word, the finding, the reason, then the button | A link row takes `Enter`. A block row has its own button. | The rail, the icon and the picture are decoration: the state word and the fact say what they show. The row is a link or has a button, never both. |
 | `toon-cells` | `<span role="img" aria-label>` | The label, then "2 of 4 ok, 1 down, 1 unknown" | None | A down cell is hatched and an unknown cell is short and dashed, so no state is colour alone. |
 | `toon-cycle` | `role="meter"` with `aria-label`, `aria-valuenow`, `aria-valuemax` and `aria-valuetext` | "14 of 23 done, day 3 of 7, on pace" | None | The marker for today is not the only cue: the spoken value says on pace or behind. The dates are decoration, so put them in the row's text if a reader needs them. |
+| `toon-glance` | `<div role="group" aria-label>` of paragraphs and a body | The label, then the figure, the line and the body in reading order | None | The printed label is `aria-hidden`, because the group's name says it. It is not a control. The `ink` palette swaps every colour inside it for one that holds 4.5:1 on ink. |
+| `toon-ring` | `<span role="meter">` with `aria-label`, `aria-valuenow`, `aria-valuemax` and `aria-valuetext` | Required label, then "2 of 5" | None | The arc and the figure in the middle are `aria-hidden`: the spoken value says the share. Put the words for the figure beside it as text. |
+| `toon-timeline` | `<ol role="list" aria-label>` of `<li>` with a `<time>` | Required label, then each time, state word and text | None | Each mark is a glyph (`✕`, `!`, `✓`, `•`) and an `sr-only` word, so a state never rests on colour. The glyph is `aria-hidden`. |
 | `toon-masthead` | `<header>` with the page's `<h1>` | The title | None | The lettering is `aria-hidden` and an `sr-only` span carries the title. |
 | `toon-motion` | `<button aria-pressed>` | Its text, or an `aria-label` | `Enter`, `Space` | It lets a visitor stop motion. |
 | `toon-icon` | Inline `<svg>`, `aria-hidden="true"` unless you pass `label`, which adds `role="img"` | The text beside it, or `label` | None | Decoration by default: the text beside the icon says what it means. The theme changes its look, never its meaning. |
@@ -539,3 +542,35 @@ Five parts for the first screen of a status view: a bar, a slim verdict, a row p
 - The spoken value reads "14 of 23 done, day 3 of 7, on pace". It says "on pace" when the share done is at or above the share of the days gone, and "behind" when it is not.
 - The helper throws when `done` is above `total`, when `day` is outside 1 to `days`, and on a non-number.
 - Draw it on paper. The dates at the ends are decoration and are `aria-hidden`.
+
+## Glance
+
+Three parts for a small "what is going on" tile, in the proportions of a phone's home screen widgets: the tile, a ring and a timeline. A phone widget cannot load this kit, so these parts draw the same glance on a web page, and the widget copies the look. Put tiles in `<div class="toon-glances">`, which wraps them.
+
+### Glance tile
+
+`toon-glance` is one answer: a label, a big figure, one line and room for a small picture. Parts: `toon-glances`, `toon-glance-label`, `toon-glance-value`, `toon-glance-detail`, `toon-glance-body`. Sizes: `toon-glance-sm` (a square, up to 170 px), `toon-glance-md` (wide, up to 360 px) and `toon-glance-lg` (tall, up to 360 px). Palettes: `toon-glance-paper`, `toon-glance-ink` and `toon-glance-auto`. Figure tones: `toon-glance-value-red`, `toon-glance-value-blue`, `toon-glance-value-violet`, `toon-glance-value-ok`. Helper: `glance({ label, value, tone, detail, body, size, palette, cls })`.
+
+- `label` is required and names the group. Pass a `value`, a `body` or both, or the helper throws.
+- `tone` is `red`, `blue`, `violet` or `ok`. Green is `ok` and says healthy, and nothing else.
+- `body` is markup you trust, such as a `ring()`, a `cells()` or a `timeline()`. It is not escaped, and it sits at the bottom of the tile.
+- **Night mode is the `ink` palette.** The tile turns ink with a mist border, and every part inside it reads its colours from `--toon-on-fg`, `--toon-on-muted`, `--toon-on-track`, `--toon-on-red`, `--toon-on-blue`, `--toon-on-violet` and `--toon-on-ok`. On ink these are the fill accents, which hold 4.5:1 there. `auto` uses ink when the device asks for a dark scheme.
+- The sizes set a largest width and a least height, so a tile grows with its text and reflows at 320 px. Set `--toon-shadow` on the tile to change its shadow.
+
+### Ring
+
+`toon-ring` is a progress ring with a short figure in the middle. Parts: `toon-ring-track`, `toon-ring-arc`, `toon-ring-text`. Sizes: `toon-ring-sm` (40 px), `toon-ring-md` (64 px) and `toon-ring-lg` (96 px). Tones: `toon-ring-blue`, `toon-ring-red`, `toon-ring-violet`, `toon-ring-ok`. Helper: `ring({ label, value, total, text, size, tone })`.
+
+- It is `role="meter"` and says "2 of 5". `text` replaces the figure in the middle, in one to four characters, and never changes the spoken value.
+- At `value` 0 the ring draws its track alone, so an empty ring looks empty. The track holds 3:1 on paper and on ink.
+- The helper throws when `value` is above `total`, when `total` is 0, and on a non-number, an unknown size or an unknown tone.
+- It is drawn for paper. Inside an ink glance tile it takes the tile's colours.
+
+### Timeline
+
+`toon-timeline` is a short list of timed events from more than one source, such as today's approvals, alerts and backups. Parts: `toon-timeline-item`, `toon-timeline-at`, `toon-timeline-mark`, `toon-timeline-text`, `toon-timeline-word`. States: `toon-timeline-down`, `toon-timeline-warn`, `toon-timeline-ok`, `toon-timeline-info`. Helper: `timeline({ label, events })`, where an event is `{ at, text, state, datetime }`.
+
+- `at` is the time as printed, such as "9:48 PM" or "in 28 min". `datetime` is an ISO 8601 time for the `<time>` element. Leave it out for a relative time.
+- `state` is `down`, `warn`, `ok` or `info`, and defaults to `info`. Each has a glyph and a spoken word: "Down", "Needs you", "Ok" and "Note". A `down` or `warn` line is bold.
+- The list keeps the order you give it. The helper throws above 12 events: show the newest and link to the rest.
+- For one service's history with a summary line, use `uptime()`.

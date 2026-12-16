@@ -567,6 +567,25 @@ try {
     eq(await q(() => `${document.querySelectorAll('#dash .toon-uptime-cell').length}|${[...document.querySelectorAll('#dash [data-toon-switch-to], #dash .toon-chart-table > summary')].every((e) => e.getBoundingClientRect().height >= 43.5)}`), '96|true', `${name}: 96 uptime cells render and the switch buttons and table toggles are 44 px tall`);
     eq(await q(() => { const h = (c: string) => document.querySelector(c)!.getBoundingClientRect().height; return h('.toon-uptime-unknown') < h('.toon-uptime-ok'); }), true, `${name}: an unknown uptime cell is shorter than an ok cell`);
     eq(await q(() => document.documentElement.scrollWidth - innerWidth <= 0 && [...document.querySelectorAll('#dash *')].filter((e) => !e.closest('.toon-table-wrap')).every((e) => e.getBoundingClientRect().right <= innerWidth + 1)), true, `${name}: the dashboard components fit the page`);
+    eq(await q(() => {
+      const tiles = [...document.querySelectorAll('#glance .toon-glance')];
+      const rings = [...document.querySelectorAll('#glance .toon-ring')].map((e) => e.getBoundingClientRect());
+      const inside = [...document.querySelectorAll('#glance *')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1);
+      const ink = getComputedStyle(document.querySelector('#glances-ink .toon-glance')!);
+      const inkRing = getComputedStyle(document.querySelector('#glances-ink .toon-ring-red .toon-ring-arc')!).stroke;
+      const paperRing = getComputedStyle(document.querySelector('#glances-paper .toon-ring-red .toon-ring-arc')!).stroke;
+      return `${tiles.length}|${rings.length}|${rings.every((r) => Math.abs(r.width - r.height) < 1)}|${inside}|${ink.backgroundColor}|${ink.color}|${inkRing !== paperRing}|${document.querySelectorAll('#glance .toon-timeline-item').length}`;
+    }), '9|11|true|true|rgb(10, 10, 31)|rgb(236, 239, 243)|true|8', `${name}: 9 glance tiles, 11 square rings and 8 timeline events fit the page, and the ink tile swaps its colours`);
+    const tileVars = () => q(() => {
+      const read = (sel: string) => { const c = getComputedStyle(document.querySelector(sel)!); return ['background-color', 'border-top-color', '--toon-on-fg', '--toon-on-muted', '--toon-on-track', '--toon-on-red', '--toon-on-blue', '--toon-on-violet', '--toon-on-ok'].map((k) => c.getPropertyValue(k).trim()).join('|'); };
+      return [read('#glances-auto .toon-glance'), read('#glances-ink .toon-glance'), read('#glances-paper .toon-glance')];
+    });
+    const [autoLight, , paperLight] = await tileVars();
+    eq(autoLight, paperLight, `${name}: the auto glance tile matches the paper tile under a light scheme`);
+    await p.emulateMedia({ colorScheme: 'dark' });
+    const [autoDark, inkDark] = await tileVars();
+    eq(autoDark, inkDark, `${name}: the auto glance tile matches the ink tile under a dark scheme`);
+    await p.emulateMedia({ colorScheme: 'light' });
     // Answer-first components: the toggle is 44 px and drops a click while aria-disabled, and the readout on the ground is full-strength text.
     const tg = await q(() => { let hits = 0; const ts = [...document.querySelectorAll<HTMLElement>('#toggles .toon-toggle')]; ts.forEach((b) => b.addEventListener('click', () => hits++)); ts[0]!.click(); const off = hits; ts[1]!.click(); return `${ts.length}|${off}|${hits}|${[...document.querySelectorAll('.toon-toggle')].every((b) => b.getBoundingClientRect().height >= 44)}|${ts[0]!.getAttribute('aria-checked')}${ts[1]!.getAttribute('aria-checked')}`; });
     eq(tg, '2|0|1|true|falsetrue', `${name}: a disabled toggle drops its click, an enabled one reaches its handler, and each is 44 px tall`);

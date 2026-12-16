@@ -977,6 +977,78 @@ var flowSteps = (steps, o) => {
   }).join("");
   return `<ol class="toon-flow${o.cls ? " " + esc(o.cls) : ""}" role="list" aria-label="${esc(o.label.trim())}">${items}</ol>`;
 };
+var GLANCE_TONES = ["red", "blue", "violet", "ok"];
+var glanceTone = (who, t) => {
+  if (!GLANCE_TONES.includes(t))
+    throw new Error(`${who}: unknown tone "${t}": use ${GLANCE_TONES.join(", ")}`);
+  return t;
+};
+var ring = (o) => {
+  if (!o.label?.trim())
+    throw new Error("ring: label is required");
+  for (const [k, v] of [["value", o.value], ["total", o.total]]) {
+    if (typeof v !== "number" || !Number.isFinite(v) || v < 0)
+      throw new Error(`ring: ${k} must be a number of 0 or more, got ${String(v)}`);
+  }
+  if (o.total <= 0)
+    throw new Error("ring: total must be above 0");
+  if (o.value > o.total)
+    throw new Error(`ring: value (${o.value}) is above total (${o.total})`);
+  const size = o.size ?? "md";
+  if (!["sm", "md", "lg"].includes(size))
+    throw new Error(`ring: unknown size "${String(size)}": use sm, md or lg`);
+  const tone = glanceTone("ring", o.tone ?? "blue");
+  const text = (o.text ?? String(o.value)).trim();
+  if (!text || text.length > 4)
+    throw new Error("ring: text must be one to four characters");
+  const arc = num(o.value / o.total * 100);
+  return `<span class="toon-ring toon-ring-${size} toon-ring-${tone}" role="meter" aria-label="${esc(o.label.trim())}" aria-valuemin="0" aria-valuenow="${o.value}" aria-valuemax="${o.total}" aria-valuetext="${esc(`${o.value} of ${o.total}`)}">` + `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="toon-ring-track" cx="20" cy="20" r="16"/>` + `${o.value > 0 ? `<circle class="toon-ring-arc" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${arc} 100" transform="rotate(-90 20 20)"/>` : ""}</svg>` + `<span class="toon-ring-text" aria-hidden="true">${esc(text)}</span></span>`;
+};
+var TIMELINE = {
+  down: { glyph: "✕", word: "Down" },
+  warn: { glyph: "!", word: "Needs you" },
+  ok: { glyph: "✓", word: "Ok" },
+  info: { glyph: "•", word: "Note" }
+};
+var timeline = (o) => {
+  if (!o.label?.trim())
+    throw new Error("timeline: label is required");
+  if (!o.events.length)
+    throw new Error("timeline: at least one event is required");
+  if (o.events.length > 12)
+    throw new Error("timeline: at most 12 events: show the newest and link to the rest");
+  const items = o.events.map((e) => {
+    if (!e.at?.trim())
+      throw new Error("timeline: at is required");
+    if (!e.text?.trim())
+      throw new Error("timeline: text is required");
+    const state = e.state ?? "info";
+    if (!Object.hasOwn(TIMELINE, state))
+      throw new Error(`timeline: unknown state "${String(state)}": use down, warn, ok or info`);
+    const t = TIMELINE[state];
+    const dt = e.datetime?.trim() ? ` datetime="${esc(e.datetime.trim())}"` : "";
+    return `<li class="toon-timeline-item toon-timeline-${state}"><time class="toon-timeline-at"${dt}>${esc(e.at.trim())}</time>` + `<span class="toon-timeline-mark" aria-hidden="true">${t.glyph}</span><span class="toon-timeline-text"><span class="toon-timeline-word">${t.word}: </span>${esc(e.text.trim())}</span></li>`;
+  });
+  return `<ol class="toon-timeline" role="list" aria-label="${esc(o.label.trim())}">${items.join("")}</ol>`;
+};
+var glance = (o) => {
+  if (!o.label?.trim())
+    throw new Error("glance: label is required");
+  const size = o.size ?? "sm";
+  if (!["sm", "md", "lg"].includes(size))
+    throw new Error(`glance: unknown size "${String(size)}": use sm, md or lg`);
+  const palette = o.palette ?? "paper";
+  if (!["paper", "ink", "auto"].includes(palette))
+    throw new Error(`glance: unknown palette "${String(palette)}": use paper, ink or auto`);
+  if (!o.value?.trim() && !o.body?.trim())
+    throw new Error("glance: pass a value, a body or both");
+  const tone = o.tone ? ` toon-glance-value-${glanceTone("glance", o.tone)}` : "";
+  const value = o.value?.trim() ? `<p class="toon-glance-value${tone}">${esc(o.value.trim())}</p>` : "";
+  const detail = o.detail?.trim() ? `<p class="toon-glance-detail">${esc(o.detail.trim())}</p>` : "";
+  const body = o.body?.trim() ? `<div class="toon-glance-body">${o.body}</div>` : "";
+  const cls = o.cls?.trim() ? ` ${esc(o.cls.trim())}` : "";
+  return `<div class="toon-glance toon-glance-${size} toon-glance-${palette}${cls}" role="group" aria-label="${esc(o.label.trim())}">` + `<p class="toon-glance-label" aria-hidden="true">${esc(o.label.trim())}</p>${value}${detail}${body}</div>`;
+};
 export {
   BADGE,
   HEX,
@@ -1005,6 +1077,7 @@ export {
   fitSize,
   flowSteps,
   gears,
+  glance,
   icon,
   kicker,
   letters,
@@ -1016,6 +1089,7 @@ export {
   pager,
   portrait,
   readout,
+  ring,
   row,
   scale,
   scaleAxis,
@@ -1035,6 +1109,7 @@ export {
   switchRow,
   tabbar,
   tabpanel,
+  timeline,
   toggle,
   uptime,
   verdict
