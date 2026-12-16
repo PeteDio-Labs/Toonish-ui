@@ -4601,7 +4601,10 @@ html[data-motion="off"] {
     --toon-shadow: var(--color-toon-blue);
     --toon-on-fg: var(--color-toon-ink);
     --toon-on-muted: var(--color-toon-muted);
-    --toon-on-track: var(--color-toon-rule);
+    --toon-on-track: color-mix(in srgb, #4a4d78 70%, #eceff3);
+    @supports (color: color-mix(in lab, red, red)) {
+      --toon-on-track: color-mix(in srgb, var(--color-toon-muted) 70%, var(--color-toon-paper));
+    }
     --toon-on-red: var(--color-toon-red-text);
     --toon-on-blue: var(--color-toon-blue-text);
     --toon-on-violet: var(--color-toon-violet-text);
@@ -4634,9 +4637,9 @@ html[data-motion="off"] {
   .toon-glance-ink {
     --toon-on-fg: var(--color-toon-paper);
     --toon-on-muted: var(--color-toon-mist);
-    --toon-on-track: color-mix(in srgb, #b9bde0 35%, transparent);
+    --toon-on-track: color-mix(in srgb, #b9bde0 55%, #0a0a1f);
     @supports (color: color-mix(in lab, red, red)) {
-      --toon-on-track: color-mix(in srgb, var(--color-toon-mist) 35%, transparent);
+      --toon-on-track: color-mix(in srgb, var(--color-toon-mist) 55%, var(--color-toon-ink));
     }
     --toon-on-red: var(--color-toon-red);
     --toon-on-blue: var(--color-toon-blue);
@@ -4649,9 +4652,9 @@ html[data-motion="off"] {
     .toon-glance-auto {
       --toon-on-fg: var(--color-toon-paper);
       --toon-on-muted: var(--color-toon-mist);
-      --toon-on-track: color-mix(in srgb, #b9bde0 35%, transparent);
+      --toon-on-track: color-mix(in srgb, #b9bde0 55%, #0a0a1f);
       @supports (color: color-mix(in lab, red, red)) {
-        --toon-on-track: color-mix(in srgb, var(--color-toon-mist) 35%, transparent);
+        --toon-on-track: color-mix(in srgb, var(--color-toon-mist) 55%, var(--color-toon-ink));
       }
       --toon-on-red: var(--color-toon-red);
       --toon-on-blue: var(--color-toon-blue);
@@ -4735,7 +4738,10 @@ html[data-motion="off"] {
   }
   .toon-ring-track {
     fill: none;
-    stroke: var(--toon-on-track, var(--color-toon-rule));
+    stroke: var(--toon-on-track, color-mix(in srgb, #4a4d78 70%, #eceff3));
+    @supports (color: color-mix(in lab, red, red)) {
+      stroke: var(--toon-on-track, color-mix(in srgb, var(--color-toon-muted) 70%, var(--color-toon-paper)));
+    }
     stroke-width: 5;
   }
   .toon-ring-arc {

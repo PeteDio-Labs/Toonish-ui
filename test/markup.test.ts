@@ -979,7 +979,7 @@ test('ring is a meter that says its share, and throws on a bad number, size or t
 
 test('timeline is an ordered list with a time, a glyph and a spoken state word per event', () => {
   const t = timeline({ label: 'Today', events: [{ at: '9:48 PM', text: 'qbittorrent stopped answering', state: 'down', datetime: '2026-12-16T02:48:00Z' }, { at: 'in 28 min', text: 'Tap expires', state: 'warn' }, { at: '6:00 AM', text: 'Backups ok', state: 'ok' }, { at: '7:00 AM', text: 'Brief' }] });
-  expect(t.startsWith('<ol class="toon-timeline" aria-label="Today">')).toBe(true);
+  expect(t.startsWith('<ol class="toon-timeline" role="list" aria-label="Today">')).toBe(true);
   expect(t).toContain('<li class="toon-timeline-item toon-timeline-down"><time class="toon-timeline-at" datetime="2026-12-16T02:48:00Z">9:48 PM</time>');
   expect(t).toContain('<span class="toon-timeline-mark" aria-hidden="true">✕</span><span class="toon-timeline-text"><span class="toon-timeline-word">Down: </span>qbittorrent stopped answering</span>');
   expect(t).toContain('<time class="toon-timeline-at">in 28 min</time>');

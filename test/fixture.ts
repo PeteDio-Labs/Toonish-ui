@@ -144,6 +144,7 @@ ${(['paper', 'ink'] as const).map((palette) => `<div class="toon-glances" id="gl
     { at: '6:00 AM', text: 'Backups finished, all good', state: 'ok', datetime: '2026-12-15T11:00:00Z' },
   ] }) }),
 ].join('')}</div>`).join('')}
+<div class="toon-glances" id="glances-auto" style="margin:12px 0 20px">${glance({ label: 'Applications', value: '2 of 5', tone: 'blue', detail: 'Follows the device', palette: 'auto', body: ring({ label: 'Applications today', value: 2, total: 5, size: 'sm' }) })}</div>
 </section>
 <section id="tabs-demo"><h2 class="toon-heading">Tabs</h2>
 ${tabpanel('tab-board', '<p>Board panel.</p>')}${tabpanel('tab-brief', '<p>Brief panel.</p>')}${tabpanel('tab-record', '<p>Record panel.</p>')}

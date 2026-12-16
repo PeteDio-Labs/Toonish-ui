@@ -1029,7 +1029,7 @@ var timeline = (o) => {
     const dt = e.datetime?.trim() ? ` datetime="${esc(e.datetime.trim())}"` : "";
     return `<li class="toon-timeline-item toon-timeline-${state}"><time class="toon-timeline-at"${dt}>${esc(e.at.trim())}</time>` + `<span class="toon-timeline-mark" aria-hidden="true">${t.glyph}</span><span class="toon-timeline-text"><span class="toon-timeline-word">${t.word}: </span>${esc(e.text.trim())}</span></li>`;
   });
-  return `<ol class="toon-timeline" aria-label="${esc(o.label.trim())}">${items.join("")}</ol>`;
+  return `<ol class="toon-timeline" role="list" aria-label="${esc(o.label.trim())}">${items.join("")}</ol>`;
 };
 var glance = (o) => {
   if (!o.label?.trim())

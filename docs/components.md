@@ -53,7 +53,7 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 | `toon-cycle` | `role="meter"` with `aria-label`, `aria-valuenow`, `aria-valuemax` and `aria-valuetext` | "14 of 23 done, day 3 of 7, on pace" | None | The marker for today is not the only cue: the spoken value says on pace or behind. The dates are decoration, so put them in the row's text if a reader needs them. |
 | `toon-glance` | `<div role="group" aria-label>` of paragraphs and a body | The label, then the figure, the line and the body in reading order | None | The printed label is `aria-hidden`, because the group's name says it. It is not a control. The `ink` palette swaps every colour inside it for one that holds 4.5:1 on ink. |
 | `toon-ring` | `<span role="meter">` with `aria-label`, `aria-valuenow`, `aria-valuemax` and `aria-valuetext` | Required label, then "2 of 5" | None | The arc and the figure in the middle are `aria-hidden`: the spoken value says the share. Put the words for the figure beside it as text. |
-| `toon-timeline` | `<ol aria-label>` of `<li>` with a `<time>` | Required label, then each time, state word and text | None | Each mark is a glyph (`✕`, `!`, `✓`, `•`) and an `sr-only` word, so a state never rests on colour. The glyph is `aria-hidden`. |
+| `toon-timeline` | `<ol role="list" aria-label>` of `<li>` with a `<time>` | Required label, then each time, state word and text | None | Each mark is a glyph (`✕`, `!`, `✓`, `•`) and an `sr-only` word, so a state never rests on colour. The glyph is `aria-hidden`. |
 | `toon-masthead` | `<header>` with the page's `<h1>` | The title | None | The lettering is `aria-hidden` and an `sr-only` span carries the title. |
 | `toon-motion` | `<button aria-pressed>` | Its text, or an `aria-label` | `Enter`, `Space` | It lets a visitor stop motion. |
 | `toon-icon` | Inline `<svg>`, `aria-hidden="true"` unless you pass `label`, which adds `role="img"` | The text beside it, or `label` | None | Decoration by default: the text beside the icon says what it means. The theme changes its look, never its meaning. |
@@ -562,7 +562,7 @@ Three parts for a small "what is going on" tile, in the proportions of a phone's
 `toon-ring` is a progress ring with a short figure in the middle. Parts: `toon-ring-track`, `toon-ring-arc`, `toon-ring-text`. Sizes: `toon-ring-sm` (40 px), `toon-ring-md` (64 px) and `toon-ring-lg` (96 px). Tones: `toon-ring-blue`, `toon-ring-red`, `toon-ring-violet`, `toon-ring-ok`. Helper: `ring({ label, value, total, text, size, tone })`.
 
 - It is `role="meter"` and says "2 of 5". `text` replaces the figure in the middle, in one to four characters, and never changes the spoken value.
-- At `value` 0 the ring draws its track alone, so an empty ring looks empty.
+- At `value` 0 the ring draws its track alone, so an empty ring looks empty. The track holds 3:1 on paper and on ink.
 - The helper throws when `value` is above `total`, when `total` is 0, and on a non-number, an unknown size or an unknown tone.
 - It is drawn for paper. Inside an ink glance tile it takes the tile's colours.
 
