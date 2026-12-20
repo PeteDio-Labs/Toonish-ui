@@ -62,7 +62,7 @@ var threeEngine = {
     o.canvas.setAttribute("role", "img");
     o.canvas.setAttribute("aria-label", "3D model. Arrow keys turn it, plus and minus zoom, 0 resets. The text version below describes the same model.");
     const onKey = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey)
+      if (e.metaKey || e.ctrlKey && !e.getModifierState("AltGraph") || e.altKey && !e.getModifierState("AltGraph"))
         return;
       const k = e.key;
       const off = camera.position.clone().sub(controls.target);
@@ -99,6 +99,7 @@ var threeEngine = {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       dirty = true;
+      drawOnce();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(o.canvas);
@@ -150,7 +151,6 @@ var threeEngine = {
           (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
         });
         renderer.dispose();
-        renderer.forceContextLoss();
       }
     };
   }

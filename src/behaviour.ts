@@ -225,6 +225,7 @@ function initViewer3d(fig: HTMLElement): void {
   const reduced = () => motion.matches && document.documentElement.dataset.motion !== 'on' || document.documentElement.dataset.motion === 'off';
   let handle: Viewer3dHandle | undefined;
   let loading = false;
+  let userStarted = false; // focus moves only for a reader who pressed Explore, never for an automatic start
   let onScreen = false;
   let paused = false;
   const sync = () => {
@@ -246,7 +247,7 @@ function initViewer3d(fig: HTMLElement): void {
     go.disabled = false;
     go.removeAttribute('aria-disabled');
     say(why);
-    go.focus();
+    if (userStarted) go.focus({ preventScroll: true });
   };
   const begin = async () => {
     if (handle || loading) return;
@@ -278,7 +279,7 @@ function initViewer3d(fig: HTMLElement): void {
       pause.hidden = false;
       reset.hidden = false;
       loading = false;
-      pause.focus();
+      if (userStarted) pause.focus({ preventScroll: true });
       say('The 3D view is ready. Drag to turn it. The text version below says the same.');
       sync();
     } catch (e) {
@@ -286,7 +287,11 @@ function initViewer3d(fig: HTMLElement): void {
     }
   };
 
-  go.addEventListener('click', () => { if (go.getAttribute('aria-disabled') !== 'true') void begin(); });
+  go.addEventListener('click', () => {
+    if (go.getAttribute('aria-disabled') === 'true') return;
+    userStarted = true;
+    void begin().finally(() => { userStarted = false; });
+  });
   pause.addEventListener('click', () => {
     paused = !paused;
     pause.setAttribute('aria-pressed', String(paused));
@@ -294,7 +299,9 @@ function initViewer3d(fig: HTMLElement): void {
     sync();
   });
   reset.addEventListener('click', () => handle?.reset());
-  motion.addEventListener('change', () => handle?.setReducedMotion?.(reduced()));
+  const onMotion = () => handle?.setReducedMotion?.(reduced());
+  if (motion.addEventListener) motion.addEventListener('change', onMotion);
+  else motion.addListener(onMotion);
   document.addEventListener('visibilitychange', sync);
   if ('IntersectionObserver' in window) {
     const auto = fig.dataset.toonViewer3d === 'visible';

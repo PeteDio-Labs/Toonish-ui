@@ -67,7 +67,7 @@ export const threeEngine: Viewer3dEngine = {
     o.canvas.setAttribute('role', 'img');
     o.canvas.setAttribute('aria-label', '3D model. Arrow keys turn it, plus and minus zoom, 0 resets. The text version below describes the same model.');
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return; // keep the browser's own zoom keys
+      if (e.metaKey || (e.ctrlKey && !e.getModifierState('AltGraph')) || (e.altKey && !e.getModifierState('AltGraph'))) return; // keep the browser's own zoom keys; AltGr types + and =
       const k = e.key;
       const off = camera.position.clone().sub(controls.target);
       const sph = new THREE.Spherical().setFromVector3(off);
@@ -94,6 +94,7 @@ export const threeEngine: Viewer3dEngine = {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       dirty = true;
+      drawOnce(); // setSize clears the buffer, so a paused view redraws once
     };
     const ro = new ResizeObserver(resize);
     ro.observe(o.canvas);
@@ -131,7 +132,6 @@ export const threeEngine: Viewer3dEngine = {
           (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
         });
         renderer.dispose();
-        renderer.forceContextLoss();
       },
     };
   },

@@ -217,6 +217,7 @@
     const reduced = () => motion.matches && document.documentElement.dataset.motion !== "on" || document.documentElement.dataset.motion === "off";
     let handle;
     let loading = false;
+    let userStarted = false;
     let onScreen = false;
     let paused = false;
     const sync = () => {
@@ -241,7 +242,8 @@
       go.disabled = false;
       go.removeAttribute("aria-disabled");
       say(why);
-      go.focus();
+      if (userStarted)
+        go.focus({ preventScroll: true });
     };
     const begin = async () => {
       if (handle || loading)
@@ -281,7 +283,8 @@
         pause.hidden = false;
         reset.hidden = false;
         loading = false;
-        pause.focus();
+        if (userStarted)
+          pause.focus({ preventScroll: true });
         say("The 3D view is ready. Drag to turn it. The text version below says the same.");
         sync();
       } catch (e) {
@@ -289,8 +292,12 @@
       }
     };
     go.addEventListener("click", () => {
-      if (go.getAttribute("aria-disabled") !== "true")
-        begin();
+      if (go.getAttribute("aria-disabled") === "true")
+        return;
+      userStarted = true;
+      begin().finally(() => {
+        userStarted = false;
+      });
     });
     pause.addEventListener("click", () => {
       paused = !paused;
@@ -299,7 +306,11 @@
       sync();
     });
     reset.addEventListener("click", () => handle?.reset());
-    motion.addEventListener("change", () => handle?.setReducedMotion?.(reduced()));
+    const onMotion = () => handle?.setReducedMotion?.(reduced());
+    if (motion.addEventListener)
+      motion.addEventListener("change", onMotion);
+    else
+      motion.addListener(onMotion);
     document.addEventListener("visibilitychange", sync);
     if ("IntersectionObserver" in window) {
       const auto = fig.dataset.toonViewer3d === "visible";
