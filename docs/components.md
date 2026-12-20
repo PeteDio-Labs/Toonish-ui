@@ -493,10 +493,11 @@ An element with `data-toon-toggle` is a group of buttons where one is pressed at
 - `start` is `tap` (the default) or `visible`. `visible` also starts when the viewer scrolls into view, unless the reader asked for reduced motion or data saving.
 - `fps` is the most frames a second the scene draws, from 15 to 60. The default is 30.
 - The three buttons are hidden until `initToonish` finds a device that runs WebGL. With no script, or no WebGL, the reader gets the still, the text version and a status line, and no dead button.
-- **The scene draws only while it is on screen, the tab is visible and the reader has not paused it.** Pause is a toggle (`aria-pressed`). Reset view returns the camera.
+- **The scene draws only while it is on screen, the tab is visible and the reader has not paused it.** Pause is a toggle that keeps its label and sets `aria-pressed`, and a status line says Paused or Playing. Reset view returns the camera.
 - **Reduced motion.** When the reader asked for reduced motion (or the page sets `data-motion="off"`), the engine does not spin the scene or ease the camera, and draws only after the reader moves it.
 - **Touch.** The canvas sets `touch-action: pan-y`, so a vertical swipe scrolls the page and a horizontal drag turns the model. Every button is 44 px tall.
-- **Keyboard.** The canvas takes focus. The arrow keys turn the model, plus and minus zoom and 0 resets it.
+- **Keyboard.** The canvas takes focus. The arrow keys turn the model, plus and minus zoom and 0 resets it. A key with Ctrl, Cmd or Alt held stays the browser's, so page zoom works. The three.js engine does not zoom on the wheel, so a wheel over the canvas still scrolls the page.
+- **Focus.** Focus moves to Pause when the view starts, and back to Explore when it fails.
 - **Engine.** The kit holds no 3D code. Call `registerViewer3d(() => import('toonish-ui/viewer3d-three').then((m) => m.threeEngine))` on the page, with `three` installed. An engine is `{ mount({ canvas, model, fps, reducedMotion, colours }) }` returning `{ start, stop, reset, dispose }`. `colours` carry `scene.floor`, `scene.grid` and the accent and state hues, so a theme change reaches the model.
 - Keep a public model free of private data. The kit cannot check what a model holds.
 

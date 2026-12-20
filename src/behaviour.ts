@@ -241,14 +241,19 @@ function initViewer3d(fig: HTMLElement): void {
     reset.hidden = true;
     go.hidden = false;
     loading = false;
+    paused = false;
+    pause.setAttribute('aria-pressed', 'false');
+    go.disabled = false;
+    go.removeAttribute('aria-disabled');
     say(why);
+    go.focus();
   };
   const begin = async () => {
     if (handle || loading) return;
     const load = viewer3dLoader();
     if (!load) { say('3D is not set up on this page. The still and the text version show the same model.'); return; }
     loading = true;
-    go.disabled = true;
+    go.setAttribute('aria-disabled', 'true');
     say('Loading the 3D model.');
     try {
       const engine = await load();
@@ -269,33 +274,34 @@ function initViewer3d(fig: HTMLElement): void {
       handle = h;
       still.hidden = true;
       go.hidden = true;
-      go.disabled = false;
+      go.removeAttribute('aria-disabled');
       pause.hidden = false;
       reset.hidden = false;
       loading = false;
+      pause.focus();
       say('The 3D view is ready. Drag to turn it. The text version below says the same.');
       sync();
     } catch (e) {
-      go.disabled = false;
       fail(`The 3D view could not load${e instanceof Error && e.message ? ` (${e.message})` : ''}. The still and the text version show the same model.`);
     }
   };
 
-  go.addEventListener('click', () => { void begin(); });
+  go.addEventListener('click', () => { if (go.getAttribute('aria-disabled') !== 'true') void begin(); });
   pause.addEventListener('click', () => {
     paused = !paused;
     pause.setAttribute('aria-pressed', String(paused));
-    pause.textContent = paused ? 'Resume' : 'Pause';
+    say(paused ? 'Paused.' : 'Playing.');
     sync();
   });
   reset.addEventListener('click', () => handle?.reset());
+  motion.addEventListener('change', () => handle?.setReducedMotion?.(reduced()));
   document.addEventListener('visibilitychange', sync);
   if ('IntersectionObserver' in window) {
     const auto = fig.dataset.toonViewer3d === 'visible';
     new IntersectionObserver((entries) => {
       for (const en of entries) {
         onScreen = en.isIntersecting;
-        if (onScreen && auto && !reduced() && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData && !handle && !loading && !go.disabled) void begin();
+        if (onScreen && auto && !reduced() && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData && !handle && !loading) void begin();
       }
       sync();
     }, { threshold: 0.1 }).observe(fig);

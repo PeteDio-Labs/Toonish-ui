@@ -3,7 +3,8 @@
 // `registerViewer3d(() => import('toonish-ui/viewer3d-three').then((m) => m.threeEngine))`.
 //
 // Phone first: the pixel ratio is capped at 2, drawing is capped at `fps`, nothing draws while stopped, there is no shadow map, and a one-finger drag
-// orbits while a vertical swipe still scrolls the page (the canvas sets `touch-action: pan-y`, and OrbitControls takes only horizontal drags there).
+// orbits while a vertical swipe still scrolls the page: OrbitControls sets `touch-action: none` on its canvas, so this engine sets `pan-y` back after it connects.
+// The wheel and pinch do not zoom, so a wheel over the canvas cannot trap a page scroll: zoom is the plus and minus keys.
 import type { Viewer3dEngine, Viewer3dHandle, Viewer3dMount } from './viewer3d.ts';
 
 const KEY_STEP = 0.12; // radians per arrow key press
@@ -18,6 +19,11 @@ export const threeEngine: Viewer3dEngine = {
       import('three/examples/jsm/libs/meshopt_decoder.module.js'),
     ]);
 
+    // Load the model first: a failed load then leaves no renderer or GL context behind.
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const gltf = await loader.loadAsync(o.model);
+
     const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -31,9 +37,6 @@ export const threeEngine: Viewer3dEngine = {
     scene.add(grid);
 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-    const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await loader.loadAsync(o.model);
     scene.add(gltf.scene);
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const size = box.getSize(new THREE.Vector3());
@@ -42,20 +45,29 @@ export const threeEngine: Viewer3dEngine = {
     grid.position.y = box.min.y;
     const home = { pos: new THREE.Vector3(centre.x + radius * 1.1, centre.y + radius * 0.9, centre.z + radius * 1.6), target: centre.clone() };
 
+    let dirty = true;
+    let raf = 0;
+    let last = 0;
+    let running = false;
     const controls = new OrbitControls(camera, o.canvas);
     controls.enableDamping = !o.reducedMotion;
     controls.enablePan = false;
+    controls.enableZoom = false;
+    o.canvas.style.touchAction = 'pan-y'; // OrbitControls set none on connect; restore the page scroll
     controls.autoRotate = !o.reducedMotion;
     controls.autoRotateSpeed = 0.8;
     controls.minDistance = radius * 0.6;
     controls.maxDistance = radius * 4;
     controls.maxPolarAngle = Math.PI * 0.49;
-    const reset = () => { camera.position.copy(home.pos); controls.target.copy(home.target); controls.update(); dirty = true; };
+    const reset = () => { camera.position.copy(home.pos); controls.target.copy(home.target); controls.update(); dirty = true; drawOnce(); };
+    // A paused or off-screen view still answers a key press with one frame.
+    const drawOnce = () => { if (!running && dirty) { renderer.render(scene, camera); dirty = false; } };
 
     o.canvas.tabIndex = 0;
     o.canvas.setAttribute('role', 'img');
     o.canvas.setAttribute('aria-label', '3D model. Arrow keys turn it, plus and minus zoom, 0 resets. The text version below describes the same model.');
     const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return; // keep the browser's own zoom keys
       const k = e.key;
       const off = camera.position.clone().sub(controls.target);
       const sph = new THREE.Spherical().setFromVector3(off);
@@ -71,6 +83,7 @@ export const threeEngine: Viewer3dEngine = {
       camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph));
       controls.update();
       dirty = true;
+      drawOnce();
     };
     o.canvas.addEventListener('keydown', onKey);
 
@@ -85,10 +98,6 @@ export const threeEngine: Viewer3dEngine = {
     const ro = new ResizeObserver(resize);
     ro.observe(o.canvas);
 
-    let dirty = true;
-    let raf = 0;
-    let last = 0;
-    let running = false;
     const gap = 1000 / o.fps;
     controls.addEventListener('change', () => { dirty = true; });
     const frame = (t: number) => {
@@ -108,6 +117,7 @@ export const threeEngine: Viewer3dEngine = {
       start() { if (running) return; running = true; dirty = true; raf = requestAnimationFrame(frame); },
       stop() { running = false; cancelAnimationFrame(raf); },
       reset,
+      setReducedMotion(on: boolean) { controls.autoRotate = !on; controls.enableDamping = !on; dirty = true; },
       dispose() {
         running = false;
         cancelAnimationFrame(raf);
@@ -121,6 +131,7 @@ export const threeEngine: Viewer3dEngine = {
           (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
         });
         renderer.dispose();
+        renderer.forceContextLoss();
       },
     };
   },

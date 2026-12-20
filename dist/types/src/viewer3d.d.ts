@@ -30,6 +30,8 @@ export interface Viewer3dHandle {
     reset(): void;
     /** Free the renderer, the geometry and the listeners. */
     dispose(): void;
+    /** Optional. The reader's motion preference changed while the view was open: stop or allow automatic motion. */
+    setReducedMotion?(on: boolean): void;
 }
 /** A 3D engine. `mount` resolves when the model has loaded and rejects when the engine or the model fails. */
 export interface Viewer3dEngine {

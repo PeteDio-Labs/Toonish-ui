@@ -35,6 +35,8 @@ export interface Viewer3dHandle {
   reset(): void;
   /** Free the renderer, the geometry and the listeners. */
   dispose(): void;
+  /** Optional. The reader's motion preference changed while the view was open: stop or allow automatic motion. */
+  setReducedMotion?(on: boolean): void;
 }
 
 /** A 3D engine. `mount` resolves when the model has loaded and rejects when the engine or the model fails. */
@@ -42,15 +44,17 @@ export interface Viewer3dEngine {
   mount(opts: Viewer3dMount): Promise<Viewer3dHandle>;
 }
 
-let loader: (() => Promise<Viewer3dEngine>) | undefined;
+// The loader lives on globalThis, so `dist/toonish.js` and an import of `toonish-ui` on the same page share one registration.
+const KEY = Symbol.for('toonish.viewer3d');
+type Slot = { [KEY]?: () => Promise<Viewer3dEngine> };
 
 /**
  * Registers the engine the viewers on this page use. Pass a function that imports the engine, so the engine loads only when a reader starts a view:
  * `registerViewer3d(() => import('toonish-ui/viewer3d-three').then((m) => m.threeEngine))`. Call it before the reader presses the button.
  */
 export function registerViewer3d(load: () => Promise<Viewer3dEngine>): void {
-  loader = load;
+  (globalThis as Slot)[KEY] = load;
 }
 
 /** The registered loader, or undefined. The shell reads it. */
-export const viewer3dLoader = (): (() => Promise<Viewer3dEngine>) | undefined => loader;
+export const viewer3dLoader = (): (() => Promise<Viewer3dEngine>) | undefined => (globalThis as Slot)[KEY];

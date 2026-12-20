@@ -9,6 +9,9 @@ var threeEngine = {
       import("three/examples/jsm/controls/OrbitControls.js"),
       import("three/examples/jsm/libs/meshopt_decoder.module.js")
     ]);
+    const loader = new GLTFLoader;
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const gltf = await loader.loadAsync(o.model);
     const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: "low-power" });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -21,9 +24,6 @@ var threeEngine = {
     const grid = new THREE.GridHelper(20, 20, new THREE.Color(o.colours.grid), new THREE.Color(o.colours.grid));
     scene.add(grid);
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-    const loader = new GLTFLoader;
-    loader.setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await loader.loadAsync(o.model);
     scene.add(gltf.scene);
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const size = box.getSize(new THREE.Vector3);
@@ -31,9 +31,15 @@ var threeEngine = {
     const radius = Math.max(size.x, size.y, size.z, 0.001);
     grid.position.y = box.min.y;
     const home = { pos: new THREE.Vector3(centre.x + radius * 1.1, centre.y + radius * 0.9, centre.z + radius * 1.6), target: centre.clone() };
+    let dirty = true;
+    let raf = 0;
+    let last = 0;
+    let running = false;
     const controls = new OrbitControls(camera, o.canvas);
     controls.enableDamping = !o.reducedMotion;
     controls.enablePan = false;
+    controls.enableZoom = false;
+    o.canvas.style.touchAction = "pan-y";
     controls.autoRotate = !o.reducedMotion;
     controls.autoRotateSpeed = 0.8;
     controls.minDistance = radius * 0.6;
@@ -44,11 +50,20 @@ var threeEngine = {
       controls.target.copy(home.target);
       controls.update();
       dirty = true;
+      drawOnce();
+    };
+    const drawOnce = () => {
+      if (!running && dirty) {
+        renderer.render(scene, camera);
+        dirty = false;
+      }
     };
     o.canvas.tabIndex = 0;
     o.canvas.setAttribute("role", "img");
     o.canvas.setAttribute("aria-label", "3D model. Arrow keys turn it, plus and minus zoom, 0 resets. The text version below describes the same model.");
     const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey)
+        return;
       const k = e.key;
       const off = camera.position.clone().sub(controls.target);
       const sph = new THREE.Spherical().setFromVector3(off);
@@ -74,6 +89,7 @@ var threeEngine = {
       camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph));
       controls.update();
       dirty = true;
+      drawOnce();
     };
     o.canvas.addEventListener("keydown", onKey);
     const resize = () => {
@@ -86,10 +102,6 @@ var threeEngine = {
     };
     const ro = new ResizeObserver(resize);
     ro.observe(o.canvas);
-    let dirty = true;
-    let raf = 0;
-    let last = 0;
-    let running = false;
     const gap = 1000 / o.fps;
     controls.addEventListener("change", () => {
       dirty = true;
@@ -120,6 +132,11 @@ var threeEngine = {
         cancelAnimationFrame(raf);
       },
       reset,
+      setReducedMotion(on) {
+        controls.autoRotate = !on;
+        controls.enableDamping = !on;
+        dirty = true;
+      },
       dispose() {
         running = false;
         cancelAnimationFrame(raf);
@@ -133,6 +150,7 @@ var threeEngine = {
           (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => x.dispose());
         });
         renderer.dispose();
+        renderer.forceContextLoss();
       }
     };
   }

@@ -703,10 +703,11 @@ try {
     await vp.click('#viewer3d [data-toon-viewer3d-go]');
     await vp.waitForFunction(() => (window as unknown as { __calls: string[] }).__calls.includes('start'), undefined, { timeout: 3000 });
     eq(await vs(() => { const f = document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d')!; const hid = (a: string) => f.querySelector<HTMLElement>(a)!.hidden; const o = (window as unknown as { __opts: { fps: number; reducedMotion: boolean; model: string; floor: string } }).__opts; return `${hid('[data-toon-viewer3d-go]')}|${hid('[data-toon-viewer3d-pause]')}|${hid('[data-toon-viewer3d-reset]')}|${hid('.toon-viewer3d-canvas')}|${hid('.toon-viewer3d-still')}|${o.fps}|${o.reducedMotion}|${o.model}|${o.floor}`; }), 'true|false|false|false|true|30|false|/test-model.gltf|#1a2266', 'viewer3d: a start swaps the still for the canvas, shows Pause and Reset, and passes the fps, the model and the stage colour');
+    eq(await vs(() => document.activeElement === document.querySelector('#viewer3d [data-toon-viewer3d-pause]')), true, 'viewer3d: focus moves to Pause when Explore hides');
     await vp.click('#viewer3d [data-toon-viewer3d-pause]');
-    eq(await vs(() => { const b = document.querySelector<HTMLElement>('#viewer3d [data-toon-viewer3d-pause]')!; return `${b.getAttribute('aria-pressed')}|${b.textContent}|${(window as unknown as { __calls: string[] }).__calls.at(-1)}`; }), 'true|Resume|stop', 'viewer3d: Pause stops the scene and says Resume');
+    eq(await vs(() => { const b = document.querySelector<HTMLElement>('#viewer3d [data-toon-viewer3d-pause]')!; return `${b.getAttribute('aria-pressed')}|${b.textContent}|${(window as unknown as { __calls: string[] }).__calls.at(-1)}`; }), 'true|Pause|stop', 'viewer3d: Pause stops the scene, keeps its label and sets aria-pressed');
     await vp.click('#viewer3d [data-toon-viewer3d-pause]');
-    eq(await vs(() => (window as unknown as { __calls: string[] }).__calls.at(-1)), 'start', 'viewer3d: Resume starts it again');
+    eq(await vs(() => (window as unknown as { __calls: string[] }).__calls.at(-1)), 'start', 'viewer3d: pressing Pause again starts it');
     await vp.click('#viewer3d [data-toon-viewer3d-reset]');
     eq(await vs(() => (window as unknown as { __calls: string[] }).__calls.at(-1)), 'reset', 'viewer3d: Reset view resets the camera');
     await vp.evaluate(() => window.scrollTo(0, 0));
@@ -725,6 +726,7 @@ try {
     await fp.click('#viewer3d [data-toon-viewer3d-go]');
     await fp.waitForFunction(() => document.querySelector('#viewer3d .toon-viewer3d-status')!.textContent!.includes('could not load'));
     eq(await fp.evaluate(() => { const f = document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d')!; const hid = (a: string) => f.querySelector<HTMLElement>(a)!.hidden; return `${hid('[data-toon-viewer3d-go]')}|${hid('.toon-viewer3d-canvas')}|${hid('.toon-viewer3d-still')}|${(f.querySelector<HTMLButtonElement>('[data-toon-viewer3d-go]')!).disabled}`; }), 'false|true|false|false', 'viewer3d: when the engine fails the still returns and Explore works again');
+    eq(await fp.evaluate(() => document.activeElement === document.querySelector('#viewer3d [data-toon-viewer3d-go]')), true, 'viewer3d: after a failure focus returns to Explore');
     await fctx.close();
 
     // Reduced motion reaches the engine, and there is no 3D at all when WebGL is missing.
@@ -755,8 +757,9 @@ try {
     await tp.evaluate(async () => { const spec: string = '/dist/viewer3d-three.js'; const m = await import(spec); (window as unknown as { toonish: { registerViewer3d: (f: () => Promise<unknown>) => void } }).toonish.registerViewer3d(() => Promise.resolve(m.threeEngine)); });
     await tp.evaluate(() => document.querySelector('#viewer3d')!.scrollIntoView({ block: 'center' }));
     await tp.click('#viewer3d [data-toon-viewer3d-go]');
-    await tp.waitForFunction(() => !document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d-canvas')!.hidden && document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d-still')!.hidden, undefined, { timeout: 15000 }).catch(() => undefined);
+    await tp.waitForFunction(() => !document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d-canvas')!.hidden && document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d-still')!.hidden, undefined, { timeout: 15000 });
     await tp.waitForTimeout(600);
+    eq(await tp.evaluate(() => `${document.activeElement === document.querySelector('#viewer3d [data-toon-viewer3d-pause]')}|${getComputedStyle(document.querySelector('#viewer3d .toon-viewer3d-canvas')!).touchAction}`), 'true|pan-y', 'viewer3d: focus moves to Pause after Explore, and the three.js canvas still lets a vertical swipe scroll the page');
     // A WebGL canvas reads blank once it is presented, so read a screenshot of it instead.
     const shot = (await tp.locator('#viewer3d .toon-viewer3d-canvas').screenshot()).toString('base64');
     const px = await tp.evaluate(async (b64) => {
