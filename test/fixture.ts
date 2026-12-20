@@ -1,6 +1,6 @@
 // A test page that shows every component once. It is a fixture for the browser test, not documentation:
 // the kit's documentation is docs/components.md. The portfolio's kit page was removed on 2026-11-14.
-import { badge, bars, burst, chip, esc, figure, deck, kicker, letters, list, row, button, skipLink, shot, speedLines, stat, steps, strip, sfx, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, settingsMenu, buildBadge, appbar, brief, statusRow, cells, cycle, ring, timeline, glance, segmented, caseList, icon as themedIcon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
+import { badge, bars, burst, chip, esc, figure, deck, kicker, letters, list, row, button, skipLink, shot, speedLines, stat, steps, strip, sfx, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, settingsMenu, buildBadge, appbar, brief, statusRow, cells, cycle, ring, timeline, glance, segmented, caseList, icon as themedIcon, ICON_NAMES, diagram, flowSteps, viewer3d } from '../src/markup.ts';
 
 const icon = (d: string) => `<svg viewBox="0 0 20 20" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -145,6 +145,9 @@ ${(['paper', 'ink'] as const).map((palette) => `<div class="toon-glances" id="gl
   ] }) }),
 ].join('')}</div>`).join('')}
 <div class="toon-glances" id="glances-auto" style="margin:12px 0 20px">${glance({ label: 'Applications', value: '2 of 5', tone: 'blue', detail: 'Follows the device', palette: 'auto', body: ring({ label: 'Applications today', value: 2, total: 5, size: 'sm' }) })}</div>
+</section>
+<section id="viewer3d"><h2 class="toon-heading">3D viewer</h2>
+<div style="margin:12px 0 20px">${viewer3d({ label: 'The lab, from above', model: '/test-model.gltf', still: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%231a2266'/%3E%3Cpath d='M120 240l200-90 200 90-200 90z' fill='%235f8dff' stroke='%230a0a1f' stroke-width='6'/%3E%3C/svg%3E", alt: 'A flat blue slab on a navy stage, standing for the lab.', summary: 'One slab stands for the lab. It sits on a grid floor, and nothing else is in the scene.', width: 640, height: 360 })}</div>
 </section>
 <section id="tabs-demo"><h2 class="toon-heading">Tabs</h2>
 ${tabpanel('tab-board', '<p>Board panel.</p>')}${tabpanel('tab-brief', '<p>Brief panel.</p>')}${tabpanel('tab-record', '<p>Record panel.</p>')}

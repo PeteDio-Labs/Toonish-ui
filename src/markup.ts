@@ -1931,3 +1931,55 @@ export const glance = (o: GlanceOptions): string => {
   return `<div class="toon-glance toon-glance-${size} toon-glance-${palette}${cls}" role="group" aria-label="${esc(o.label.trim())}">` +
     `<p class="toon-glance-label" aria-hidden="true">${esc(o.label.trim())}</p>${value}${detail}${body}</div>`;
 };
+
+export interface Viewer3dOptions {
+  /** Names the viewer for a screen reader and shows as its caption, such as "The lab, from above". Required. */
+  label: string;
+  /** The URL of the model, a `.glb` or `.gltf` file. The script fetches it only after you start the view. Required. */
+  model: string;
+  /** The URL of a still render of the same model. It shows first and stays when 3D cannot run. Required. */
+  still: string;
+  /** What the still shows, as text. Required. */
+  alt: string;
+  /** A text version of the model: what it holds and how its parts relate. Always in the page, so 3D is never the only way to read it. Required. */
+  summary: string;
+  /** The still's width in pixels. With `height` it reserves the space, so the page does not shift. Required. */
+  width: number;
+  /** The still's height in pixels. Required. */
+  height: number;
+  /** `tap` waits for the reader to press the button. `visible` also starts when the viewer scrolls into view, unless the device asks to reduce motion or save data. The default is `tap`. */
+  start?: 'tap' | 'visible';
+  /** The most frames a second the scene draws. 15 to 60. The default is 30. */
+  fps?: number;
+  /** Extra classes for the figure. */
+  cls?: string;
+}
+
+/**
+ * A 3D model viewer, phone first. It is markup only: a still image, a text version and three buttons, with the buttons hidden until `initToonish`
+ * finds a device that can run WebGL. The model and the three.js engine load only after the reader starts the view, so the page stays light and
+ * the still is the fallback when WebGL, the network or the model fails. Register an engine with `registerViewer3d`; `toonish-ui/viewer3d-three`
+ * is one that uses three.js. The scene pauses off screen, in a hidden tab and on the Pause button, and it never spins for a reader who asked for reduced motion.
+ */
+export const viewer3d = (o: Viewer3dOptions): string => {
+  for (const k of ['label', 'model', 'still', 'alt', 'summary'] as const) if (!o[k]?.trim()) throw new Error(`viewer3d: ${k} is required`);
+  for (const k of ['width', 'height'] as const) {
+    if (!Number.isInteger(o[k]) || o[k] <= 0) throw new Error(`viewer3d: ${k} must be a whole number above 0, got ${String(o[k])}`);
+  }
+  const start = o.start ?? 'tap';
+  if (start !== 'tap' && start !== 'visible') throw new Error(`viewer3d: unknown start "${String(start)}": use tap or visible`);
+  const fps = o.fps ?? 30;
+  if (!Number.isInteger(fps) || fps < 15 || fps > 60) throw new Error(`viewer3d: fps must be a whole number from 15 to 60, got ${String(fps)}`);
+  const label = esc(o.label.trim());
+  return `<figure class="toon-viewer3d${o.cls ? ' ' + esc(o.cls) : ''}" data-toon-viewer3d="${start}" data-model="${esc(o.model.trim())}" data-fps="${fps}">` +
+    `<div class="toon-viewer3d-stage" style="aspect-ratio:${o.width} / ${o.height}">` +
+    `<img class="toon-viewer3d-still" src="${esc(o.still.trim())}" alt="${esc(o.alt.trim())}" width="${o.width}" height="${o.height}" decoding="async">` +
+    `<canvas class="toon-viewer3d-canvas" hidden></canvas></div>` +
+    `<div class="toon-viewer3d-bar" role="group" aria-label="3D controls for ${label}">` +
+    `<button type="button" class="toon-btn toon-viewer3d-go" data-toon-viewer3d-go hidden>Explore in 3D</button>` +
+    `<button type="button" class="toon-btn toon-btn-paper toon-viewer3d-pause" data-toon-viewer3d-pause aria-pressed="false" hidden>Pause</button>` +
+    `<button type="button" class="toon-btn toon-btn-paper toon-viewer3d-reset" data-toon-viewer3d-reset hidden>Reset view</button></div>` +
+    `<p class="toon-viewer3d-status" role="status"></p>` +
+    `<figcaption class="toon-viewer3d-caption">${label}</figcaption>` +
+    `<details class="toon-viewer3d-text"><summary>Read it as text</summary><p>${esc(o.summary.trim())}</p></details></figure>`;
+};
