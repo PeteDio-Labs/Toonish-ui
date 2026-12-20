@@ -112,6 +112,7 @@
     --toon-duration-fast: 200ms;
     --toon-duration-normal: 300ms;
     --toon-duration-slow: 500ms;
+    --toon-scene-floor: #1a2266;
   }
 }
 @layer theme;
@@ -4814,6 +4815,64 @@ html[data-motion="off"] {
     clip-path: inset(50%);
     white-space: nowrap;
     border-width: 0;
+  }
+  .toon-viewer3d {
+    display: grid;
+    gap: var(--spacing-s3);
+    margin: 0;
+    color: var(--color-toon-paper);
+  }
+  .toon-viewer3d-stage {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-toon-lg, 12px);
+    border: var(--toon-border-toon) solid var(--color-toon-ink);
+    background: var(--toon-scene-floor);
+    box-shadow: 4px 4px 0 var(--color-toon-blue);
+  }
+  .toon-viewer3d-still, .toon-viewer3d-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .toon-viewer3d-still {
+    object-fit: cover;
+  }
+  .toon-viewer3d-canvas {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+  }
+  .toon-viewer3d-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-s3);
+  }
+  .toon-viewer3d-bar > .toon-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .toon-viewer3d-status {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: var(--text-footnote);
+  }
+  .toon-viewer3d-caption {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption1);
+    color: var(--color-toon-mist);
+  }
+  .toon-viewer3d-text > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .toon-viewer3d-text > p {
+    margin: 0;
+    max-width: 60ch;
   }
 }
 @property --tw-leading {

@@ -5,6 +5,7 @@
 // and a shared dialog that shows another page's <article>. If <dialog> is missing or the fetch fails, a link keeps
 // working as a plain link.
 
+import { viewer3dLoader, type Viewer3dHandle } from './viewer3d.ts';
 import { DEFAULT_ICON_THEME, ICON_THEMES, ICON_THEME_ATTR, type IconTheme } from './icon-themes.ts';
 
 const started = new WeakSet<Document>();
@@ -197,6 +198,113 @@ function initDeck(deck: HTMLElement): void {
 }
 
 /**
+ * A 3D viewer (see `viewer3d()` in markup.ts). The still and the text version are in the page from the start. This reveals the Explore button only when
+ * WebGL works, loads the engine and the model when the reader presses it, and keeps the scene drawing only while it is on screen, the tab is visible and
+ * the reader has not paused it. If the engine, the network or the model fails, the still comes back with a line saying so.
+ */
+function initViewer3d(fig: HTMLElement): void {
+  const q = <T extends HTMLElement>(sel: string) => fig.querySelector<T>(sel);
+  const still = q<HTMLImageElement>('.toon-viewer3d-still');
+  const canvas = q<HTMLCanvasElement>('.toon-viewer3d-canvas');
+  const go = q<HTMLButtonElement>('[data-toon-viewer3d-go]');
+  const pause = q<HTMLButtonElement>('[data-toon-viewer3d-pause]');
+  const reset = q<HTMLButtonElement>('[data-toon-viewer3d-reset]');
+  const status = q<HTMLElement>('.toon-viewer3d-status');
+  if (!still || !canvas || !go || !pause || !reset || !status) return;
+  const say = (t: string) => { status.textContent = t; };
+
+  let gl = false;
+  try {
+    const probe = document.createElement('canvas');
+    gl = !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+  } catch { /* a blocked or missing context means no 3D */ }
+  if (!gl) { say('3D is not available on this device. The still and the text version show the same model.'); return; }
+  go.hidden = false;
+
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => motion.matches && document.documentElement.dataset.motion !== 'on' || document.documentElement.dataset.motion === 'off';
+  let handle: Viewer3dHandle | undefined;
+  let loading = false;
+  let onScreen = false;
+  let paused = false;
+  const sync = () => {
+    if (!handle) return;
+    if (onScreen && !paused && document.visibilityState === 'visible') handle.start();
+    else handle.stop();
+  };
+  const fail = (why: string) => {
+    handle?.dispose();
+    handle = undefined;
+    canvas.hidden = true;
+    still.hidden = false;
+    pause.hidden = true;
+    reset.hidden = true;
+    go.hidden = false;
+    loading = false;
+    say(why);
+  };
+  const begin = async () => {
+    if (handle || loading) return;
+    const load = viewer3dLoader();
+    if (!load) { say('3D is not set up on this page. The still and the text version show the same model.'); return; }
+    loading = true;
+    go.disabled = true;
+    say('Loading the 3D model.');
+    try {
+      const engine = await load();
+      const css = getComputedStyle(fig);
+      const c = (n: string, d: string) => css.getPropertyValue(`--toon-color-${n}`).trim() || css.getPropertyValue(`--color-toon-${n}`).trim() || d;
+      canvas.hidden = false;
+      const h = await engine.mount({
+        canvas,
+        model: fig.dataset.model ?? '',
+        fps: Number(fig.dataset.fps) || 30,
+        reducedMotion: reduced(),
+        colours: {
+          floor: css.getPropertyValue('--toon-scene-floor').trim() || '#1a2266',
+          grid: css.getPropertyValue('--toon-scene-grid').trim() || '#2e3a8c',
+          blue: c('blue', '#5f8dff'), red: c('red', '#ff4b3e'), yellow: c('yellow', '#ff94c8'), violet: c('violet', '#a995f0'), green: c('green', '#4ccf8f'),
+        },
+      });
+      handle = h;
+      still.hidden = true;
+      go.hidden = true;
+      go.disabled = false;
+      pause.hidden = false;
+      reset.hidden = false;
+      loading = false;
+      say('The 3D view is ready. Drag to turn it. The text version below says the same.');
+      sync();
+    } catch (e) {
+      go.disabled = false;
+      fail(`The 3D view could not load${e instanceof Error && e.message ? ` (${e.message})` : ''}. The still and the text version show the same model.`);
+    }
+  };
+
+  go.addEventListener('click', () => { void begin(); });
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    pause.setAttribute('aria-pressed', String(paused));
+    pause.textContent = paused ? 'Resume' : 'Pause';
+    sync();
+  });
+  reset.addEventListener('click', () => handle?.reset());
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) {
+    const auto = fig.dataset.toonViewer3d === 'visible';
+    new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        onScreen = en.isIntersecting;
+        if (onScreen && auto && !reduced() && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData && !handle && !loading && !go.disabled) void begin();
+      }
+      sync();
+    }, { threshold: 0.1 }).observe(fig);
+  } else {
+    onScreen = true;
+  }
+}
+
+/**
  * A tab bar (see `tabbar()` in markup.ts). A click switches panels and scrolls to the top. ArrowLeft, ArrowRight, Home and End move
  * between tabs, and the focused tab is the selected one, so the tab stop roves. The selected tab is kept in `location.hash`, and a
  * link to `#id` or a reload opens that tab. Each tab is a real link, so a modified click still opens a new tab.
@@ -340,6 +448,7 @@ export function initToonish(root: Document = document): void {
 
   root.querySelectorAll<HTMLElement>('[data-toon-deck]').forEach(initDeck);
   root.querySelectorAll<HTMLElement>('[data-toon-tabs]').forEach(initTabs);
+  root.querySelectorAll<HTMLElement>('[data-toon-viewer3d]').forEach(initViewer3d);
 
   // Disclosure rows: a button with aria-controls shows or hides its panel. A `<details>` row needs no script.
   root.addEventListener('click', (e) => {

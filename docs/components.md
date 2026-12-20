@@ -482,6 +482,24 @@ An element with `data-toon-toggle` is a group of buttons where one is pressed at
 - `always` keeps the pile at every width. `cols` sets the grid columns from `md`.
 - `deck()` does not escape the card HTML, because a card is markup you wrote. Escape any text you put in one.
 
+## 3D viewer
+
+### 3D viewer
+
+`toon-viewer3d` shows a 3D model on a phone first. The page holds a still render, a text version and three buttons. The model and the engine load only after the reader presses Explore in 3D. Parts: `toon-viewer3d-stage`, `toon-viewer3d-still`, `toon-viewer3d-canvas`, `toon-viewer3d-bar`, `toon-viewer3d-go`, `toon-viewer3d-pause`, `toon-viewer3d-reset`, `toon-viewer3d-status`, `toon-viewer3d-caption`, `toon-viewer3d-text`. Helper: `viewer3d({ label, model, still, alt, summary, width, height, start, fps, cls })`.
+
+- `model` is the URL of a `.glb` or `.gltf` file. `still` and `alt` show first, and stay when WebGL, the network or the model fails. `summary` is a text version of the model that is always in the page, so 3D is never the only way to read it.
+- `width` and `height` are the still's pixel size. They reserve the space with `aspect-ratio`, so the page does not shift when the canvas replaces the still.
+- `start` is `tap` (the default) or `visible`. `visible` also starts when the viewer scrolls into view, unless the reader asked for reduced motion or data saving.
+- `fps` is the most frames a second the scene draws, from 15 to 60. The default is 30.
+- The three buttons are hidden until `initToonish` finds a device that runs WebGL. With no script, or no WebGL, the reader gets the still, the text version and a status line, and no dead button.
+- **The scene draws only while it is on screen, the tab is visible and the reader has not paused it.** Pause is a toggle (`aria-pressed`). Reset view returns the camera.
+- **Reduced motion.** When the reader asked for reduced motion (or the page sets `data-motion="off"`), the engine does not spin the scene or ease the camera, and draws only after the reader moves it.
+- **Touch.** The canvas sets `touch-action: pan-y`, so a vertical swipe scrolls the page and a horizontal drag turns the model. Every button is 44 px tall.
+- **Keyboard.** The canvas takes focus. The arrow keys turn the model, plus and minus zoom and 0 resets it.
+- **Engine.** The kit holds no 3D code. Call `registerViewer3d(() => import('toonish-ui/viewer3d-three').then((m) => m.threeEngine))` on the page, with `three` installed. An engine is `{ mount({ canvas, model, fps, reducedMotion, colours }) }` returning `{ start, stop, reset, dispose }`. `colours` carry `scene.floor`, `scene.grid` and the accent and state hues, so a theme change reaches the model.
+- Keep a public model free of private data. The kit cannot check what a model holds.
+
 ## Decoration
 
 All decoration is `aria-hidden`.

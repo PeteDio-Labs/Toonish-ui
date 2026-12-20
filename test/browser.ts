@@ -11,6 +11,31 @@ const check = (ok: boolean, what: string) => { if (!ok) fail.push(what); };
 let checks = 0;
 const eq = (actual: unknown, expected: unknown, what: string) => { checks++; check(actual === expected, `${what}: expected ${String(expected)}, got ${String(actual)}`); };
 
+// A unit cube as glTF with its buffer inline: 24 vertices (positions only), 36 indices.
+const cubeGltf = (() => {
+  const v: number[] = [];
+  const idx: number[] = [];
+  const faces: [number[], number[], number[]][] = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]];
+  faces.forEach(([n, a, b], f) => {
+    for (const [sa, sb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) v.push(n[0]! * .5 + a[0]! * sa * .5 + b[0]! * sb * .5, n[1]! * .5 + a[1]! * sa * .5 + b[1]! * sb * .5, n[2]! * .5 + a[2]! * sa * .5 + b[2]! * sb * .5);
+    const o = f * 4;
+    idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  });
+  const pos = new Float32Array(v);
+  const ind = new Uint16Array(idx);
+  const bytes = new Uint8Array(pos.byteLength + ind.byteLength);
+  bytes.set(new Uint8Array(pos.buffer), 0);
+  bytes.set(new Uint8Array(ind.buffer), pos.byteLength);
+  return {
+    asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 0 }] }],
+    materials: [{ pbrMetallicRoughness: { baseColorFactor: [0.37, 0.55, 1, 1], metallicFactor: 0 } }],
+    accessors: [{ bufferView: 0, componentType: 5126, count: 24, type: 'VEC3', min: [-.5, -.5, -.5], max: [.5, .5, .5] }, { bufferView: 1, componentType: 5123, count: 36, type: 'SCALAR' }],
+    bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: pos.byteLength, target: 34962 }, { buffer: 0, byteOffset: pos.byteLength, byteLength: ind.byteLength, target: 34963 }],
+    buffers: [{ byteLength: bytes.byteLength, uri: `data:application/octet-stream;base64,${Buffer.from(bytes).toString('base64')}` }],
+  };
+})();
+
 const requests: string[] = [];
 const server = Bun.serve({
   port: 0,
@@ -21,6 +46,12 @@ const server = Bun.serve({
     if (pathname === '/page') {
       requests.push(pathname + new URL(req.url).search);
       return new Response('<!doctype html><article><h1>Fetched page</h1><p>Body</p><img src="data:," onerror="window.__xss=1"><a href="javascript:window.__xss=2">x</a></article>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    }
+    if (pathname === '/test-model.gltf') return new Response(JSON.stringify(cubeGltf), { headers: { 'content-type': 'model/gltf+json' } });
+    if (pathname === '/broken-model.gltf') return new Response('not a model', { status: 200, headers: { 'content-type': 'model/gltf+json' } });
+    if (pathname.startsWith('/node_modules/three/') && !pathname.includes('..')) {
+      const f = Bun.file(`.${pathname}`);
+      return (await f.exists()) ? new Response(f, { headers: { 'content-type': 'text/javascript' } }) : new Response('not found', { status: 404 });
     }
     if (pathname === '/axe.js') return new Response(Bun.file('node_modules/axe-core/axe.min.js'), { headers: { 'content-type': 'text/javascript' } });
     if (pathname.startsWith('/dist/') && !pathname.includes('..')) {
@@ -652,6 +683,99 @@ try {
   eq(await page2.$eval('.toon-btn', (b) => getComputedStyle(b).transitionDuration), '0s', 'data-motion=off: transitions stop');
   eq(await page2.evaluate(() => [...document.querySelectorAll('*')].every((e) => getComputedStyle(e).animationName === 'none')), true, 'data-motion=off: animations stop');
   await ctx2.close();
+
+  // The 3D viewer. A fake engine proves the shell: reveal, start, pause, off-screen stop, failure and reduced motion.
+  {
+    const fakeEngine = `window.__calls = []; window.__opts = null; window.toonish.registerViewer3d(() => Promise.resolve({ mount: async (o) => { window.__opts = { fps: o.fps, reducedMotion: o.reducedMotion, model: o.model, floor: o.colours.floor }; return { start: () => window.__calls.push('start'), stop: () => window.__calls.push('stop'), reset: () => window.__calls.push('reset'), dispose: () => window.__calls.push('dispose') }; } }));`;
+    const vctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const vp = await vctx.newPage();
+    const vproblems: string[] = [];
+    vp.on('pageerror', (e) => vproblems.push(e.message));
+    await vp.goto(server.url.href, { waitUntil: 'networkidle' });
+    const vs = (f: () => unknown) => vp.evaluate(f);
+    eq(await vs(() => { const f = document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d')!; const hid = (a: string) => f.querySelector<HTMLElement>(a)!.hidden; return `${hid('[data-toon-viewer3d-go]')}|${hid('[data-toon-viewer3d-pause]')}|${hid('.toon-viewer3d-canvas')}|${hid('.toon-viewer3d-still')}`; }), 'false|true|true|false', 'viewer3d: before a start only Explore and the still show');
+    eq(await vs(() => { const r = document.querySelector('#viewer3d .toon-viewer3d-stage')!.getBoundingClientRect(); return Math.abs(r.height - r.width * 360 / 640) <= 6; }), true, 'viewer3d: the stage keeps the still\'s aspect ratio');
+    eq(await vs(() => [...document.querySelectorAll<HTMLElement>('#viewer3d button, #viewer3d summary')].filter((b) => b.offsetParent).every((b) => b.getBoundingClientRect().height >= 44)), true, 'viewer3d: every visible control is 44 px tall');
+    await vp.click('#viewer3d [data-toon-viewer3d-go]');
+    eq(await vs(() => document.querySelector('#viewer3d .toon-viewer3d-status')!.textContent!.includes('not set up')), true, 'viewer3d: with no engine registered the reader is told, and the still stays');
+    await vp.evaluate(fakeEngine);
+    await vp.evaluate(() => document.querySelector('#viewer3d')!.scrollIntoView({ block: 'center' }));
+    await vp.click('#viewer3d [data-toon-viewer3d-go]');
+    await vp.waitForFunction(() => (window as unknown as { __calls: string[] }).__calls.includes('start'), undefined, { timeout: 3000 });
+    eq(await vs(() => { const f = document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d')!; const hid = (a: string) => f.querySelector<HTMLElement>(a)!.hidden; const o = (window as unknown as { __opts: { fps: number; reducedMotion: boolean; model: string; floor: string } }).__opts; return `${hid('[data-toon-viewer3d-go]')}|${hid('[data-toon-viewer3d-pause]')}|${hid('[data-toon-viewer3d-reset]')}|${hid('.toon-viewer3d-canvas')}|${hid('.toon-viewer3d-still')}|${o.fps}|${o.reducedMotion}|${o.model}|${o.floor}`; }), 'true|false|false|false|true|30|false|/test-model.gltf|#1a2266', 'viewer3d: a start swaps the still for the canvas, shows Pause and Reset, and passes the fps, the model and the stage colour');
+    await vp.click('#viewer3d [data-toon-viewer3d-pause]');
+    eq(await vs(() => { const b = document.querySelector<HTMLElement>('#viewer3d [data-toon-viewer3d-pause]')!; return `${b.getAttribute('aria-pressed')}|${b.textContent}|${(window as unknown as { __calls: string[] }).__calls.at(-1)}`; }), 'true|Resume|stop', 'viewer3d: Pause stops the scene and says Resume');
+    await vp.click('#viewer3d [data-toon-viewer3d-pause]');
+    eq(await vs(() => (window as unknown as { __calls: string[] }).__calls.at(-1)), 'start', 'viewer3d: Resume starts it again');
+    await vp.click('#viewer3d [data-toon-viewer3d-reset]');
+    eq(await vs(() => (window as unknown as { __calls: string[] }).__calls.at(-1)), 'reset', 'viewer3d: Reset view resets the camera');
+    await vp.evaluate(() => window.scrollTo(0, 0));
+    await vp.waitForFunction(() => (window as unknown as { __calls: string[] }).__calls.at(-1) === 'stop', undefined, { timeout: 3000 });
+    await vp.evaluate(() => document.querySelector('#viewer3d')!.scrollIntoView({ block: 'center' }));
+    await vp.waitForFunction(() => (window as unknown as { __calls: string[] }).__calls.at(-1) === 'start', undefined, { timeout: 3000 });
+    eq(vproblems.join('|'), '', 'viewer3d: no page error from the shell');
+    eq(await vs(() => document.documentElement.scrollWidth - innerWidth <= 0), true, 'viewer3d: the section does not widen the page');
+    await vctx.close();
+
+    // Failure keeps the still: the engine rejects.
+    const fctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const fp = await fctx.newPage();
+    await fp.goto(server.url.href, { waitUntil: 'networkidle' });
+    await fp.evaluate(() => (window as unknown as { toonish: { registerViewer3d: (f: () => Promise<unknown>) => void } }).toonish.registerViewer3d(() => Promise.reject(new Error('offline'))));
+    await fp.click('#viewer3d [data-toon-viewer3d-go]');
+    await fp.waitForFunction(() => document.querySelector('#viewer3d .toon-viewer3d-status')!.textContent!.includes('could not load'));
+    eq(await fp.evaluate(() => { const f = document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d')!; const hid = (a: string) => f.querySelector<HTMLElement>(a)!.hidden; return `${hid('[data-toon-viewer3d-go]')}|${hid('.toon-viewer3d-canvas')}|${hid('.toon-viewer3d-still')}|${(f.querySelector<HTMLButtonElement>('[data-toon-viewer3d-go]')!).disabled}`; }), 'false|true|false|false', 'viewer3d: when the engine fails the still returns and Explore works again');
+    await fctx.close();
+
+    // Reduced motion reaches the engine, and there is no 3D at all when WebGL is missing.
+    const rctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const rp = await rctx.newPage();
+    await rp.goto(server.url.href, { waitUntil: 'networkidle' });
+    await rp.evaluate(fakeEngine);
+    await rp.evaluate(() => document.querySelector('#viewer3d')!.scrollIntoView({ block: 'center' }));
+    await rp.click('#viewer3d [data-toon-viewer3d-go]');
+    await rp.waitForFunction(() => (window as unknown as { __opts: unknown }).__opts !== null);
+    eq(await rp.evaluate(() => (window as unknown as { __opts: { reducedMotion: boolean } }).__opts.reducedMotion), true, 'viewer3d: reduced motion reaches the engine');
+    await rctx.close();
+    const nctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await nctx.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+    const np = await nctx.newPage();
+    await np.goto(server.url.href, { waitUntil: 'networkidle' });
+    eq(await np.evaluate(() => { const f = document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d')!; return `${f.querySelector<HTMLElement>('[data-toon-viewer3d-go]')!.hidden}|${f.querySelector<HTMLElement>('.toon-viewer3d-still')!.hidden}|${f.querySelector('.toon-viewer3d-status')!.textContent!.includes('not available')}|${f.querySelector<HTMLDetailsElement>('.toon-viewer3d-text')!.offsetParent !== null}`; }), 'true|false|true|true', 'viewer3d: with no WebGL there is no Explore button, and the still and the text version stay');
+    await nctx.close();
+
+    // The three.js engine on a real model. It needs WebGL, which headless Chromium gives through a software renderer.
+    const tctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const tp = await tctx.newPage();
+    const tproblems: string[] = [];
+    tp.on('pageerror', (e) => tproblems.push(e.message));
+    tp.on('console', (m) => { if (m.type() === 'error') tproblems.push(m.text()); });
+    await tp.goto(server.url.href, { waitUntil: 'networkidle' });
+    await tp.evaluate(() => { const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: { three: '/node_modules/three/build/three.module.js', 'three/examples/jsm/': '/node_modules/three/examples/jsm/' } }); document.head.append(s); });
+    await tp.evaluate(async () => { const spec: string = '/dist/viewer3d-three.js'; const m = await import(spec); (window as unknown as { toonish: { registerViewer3d: (f: () => Promise<unknown>) => void } }).toonish.registerViewer3d(() => Promise.resolve(m.threeEngine)); });
+    await tp.evaluate(() => document.querySelector('#viewer3d')!.scrollIntoView({ block: 'center' }));
+    await tp.click('#viewer3d [data-toon-viewer3d-go]');
+    await tp.waitForFunction(() => !document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d-canvas')!.hidden && document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d-still')!.hidden, undefined, { timeout: 15000 }).catch(() => undefined);
+    await tp.waitForTimeout(600);
+    // A WebGL canvas reads blank once it is presented, so read a screenshot of it instead.
+    const shot = (await tp.locator('#viewer3d .toon-viewer3d-canvas').screenshot()).toString('base64');
+    const px = await tp.evaluate(async (b64) => {
+      const c = document.querySelector<HTMLCanvasElement>('#viewer3d .toon-viewer3d-canvas')!;
+      const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+      const copy = document.createElement('canvas'); copy.width = img.width; copy.height = img.height;
+      const g = copy.getContext('2d')!; g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data;
+      const seen = new Set<string>(); for (let i = 0; i < d.length; i += 4 * 97) seen.add(`${d[i]},${d[i + 1]},${d[i + 2]}`);
+      return { w: c.width, kinds: seen.size, label: c.getAttribute('aria-label'), tab: c.tabIndex };
+    }, shot);
+    eq(`${px.w > 0}|${px.kinds > 3}|${px.tab}|${px.label?.includes('Arrow keys')}`, 'true|true|0|true', `viewer3d: the three.js engine draws the model (${px.kinds} colours read), and the canvas is focusable with a keyboard hint`);
+    await tp.focus('#viewer3d .toon-viewer3d-canvas');
+    await tp.keyboard.press('ArrowRight');
+    await tp.keyboard.press('0');
+    eq(tproblems.join('|'), '', 'viewer3d: three.js engine raised no error');
+    await tp.evaluate(() => document.querySelector('#viewer3d')!.scrollIntoView());
+    await tctx.close();
+  }
 } finally {
   await browser.close();
   server.stop(true);

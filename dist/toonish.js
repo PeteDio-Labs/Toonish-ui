@@ -1,4 +1,11 @@
 (() => {
+  // src/viewer3d.ts
+  var loader;
+  function registerViewer3d(load) {
+    loader = load;
+  }
+  var viewer3dLoader = () => loader;
+
   // src/icon-themes.ts
   var ICON_THEMES = ["line", "comic"];
   var ICON_THEME_ATTR = "data-icon-theme";
@@ -183,6 +190,124 @@
       mq.addListener(apply);
     apply();
   }
+  function initViewer3d(fig) {
+    const q = (sel) => fig.querySelector(sel);
+    const still = q(".toon-viewer3d-still");
+    const canvas = q(".toon-viewer3d-canvas");
+    const go = q("[data-toon-viewer3d-go]");
+    const pause = q("[data-toon-viewer3d-pause]");
+    const reset = q("[data-toon-viewer3d-reset]");
+    const status = q(".toon-viewer3d-status");
+    if (!still || !canvas || !go || !pause || !reset || !status)
+      return;
+    const say = (t) => {
+      status.textContent = t;
+    };
+    let gl = false;
+    try {
+      const probe = document.createElement("canvas");
+      gl = !!(probe.getContext("webgl2") || probe.getContext("webgl"));
+    } catch {}
+    if (!gl) {
+      say("3D is not available on this device. The still and the text version show the same model.");
+      return;
+    }
+    go.hidden = false;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = () => motion.matches && document.documentElement.dataset.motion !== "on" || document.documentElement.dataset.motion === "off";
+    let handle;
+    let loading = false;
+    let onScreen = false;
+    let paused = false;
+    const sync = () => {
+      if (!handle)
+        return;
+      if (onScreen && !paused && document.visibilityState === "visible")
+        handle.start();
+      else
+        handle.stop();
+    };
+    const fail = (why) => {
+      handle?.dispose();
+      handle = undefined;
+      canvas.hidden = true;
+      still.hidden = false;
+      pause.hidden = true;
+      reset.hidden = true;
+      go.hidden = false;
+      loading = false;
+      say(why);
+    };
+    const begin = async () => {
+      if (handle || loading)
+        return;
+      const load = viewer3dLoader();
+      if (!load) {
+        say("3D is not set up on this page. The still and the text version show the same model.");
+        return;
+      }
+      loading = true;
+      go.disabled = true;
+      say("Loading the 3D model.");
+      try {
+        const engine = await load();
+        const css = getComputedStyle(fig);
+        const c = (n, d) => css.getPropertyValue(`--toon-color-${n}`).trim() || css.getPropertyValue(`--color-toon-${n}`).trim() || d;
+        canvas.hidden = false;
+        const h = await engine.mount({
+          canvas,
+          model: fig.dataset.model ?? "",
+          fps: Number(fig.dataset.fps) || 30,
+          reducedMotion: reduced(),
+          colours: {
+            floor: css.getPropertyValue("--toon-scene-floor").trim() || "#1a2266",
+            grid: css.getPropertyValue("--toon-scene-grid").trim() || "#2e3a8c",
+            blue: c("blue", "#5f8dff"),
+            red: c("red", "#ff4b3e"),
+            yellow: c("yellow", "#ff94c8"),
+            violet: c("violet", "#a995f0"),
+            green: c("green", "#4ccf8f")
+          }
+        });
+        handle = h;
+        still.hidden = true;
+        go.hidden = true;
+        go.disabled = false;
+        pause.hidden = false;
+        reset.hidden = false;
+        loading = false;
+        say("The 3D view is ready. Drag to turn it. The text version below says the same.");
+        sync();
+      } catch (e) {
+        go.disabled = false;
+        fail(`The 3D view could not load${e instanceof Error && e.message ? ` (${e.message})` : ""}. The still and the text version show the same model.`);
+      }
+    };
+    go.addEventListener("click", () => {
+      begin();
+    });
+    pause.addEventListener("click", () => {
+      paused = !paused;
+      pause.setAttribute("aria-pressed", String(paused));
+      pause.textContent = paused ? "Resume" : "Pause";
+      sync();
+    });
+    reset.addEventListener("click", () => handle?.reset());
+    document.addEventListener("visibilitychange", sync);
+    if ("IntersectionObserver" in window) {
+      const auto = fig.dataset.toonViewer3d === "visible";
+      new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          onScreen = en.isIntersecting;
+          if (onScreen && auto && !reduced() && !navigator.connection?.saveData && !handle && !loading && !go.disabled)
+            begin();
+        }
+        sync();
+      }, { threshold: 0.1 }).observe(fig);
+    } else {
+      onScreen = true;
+    }
+  }
   function initTabs(nav) {
     const tabs = [...nav.querySelectorAll('[role="tab"]')];
     if (!tabs.length)
@@ -324,6 +449,7 @@
     }
     root.querySelectorAll("[data-toon-deck]").forEach(initDeck);
     root.querySelectorAll("[data-toon-tabs]").forEach(initTabs);
+    root.querySelectorAll("[data-toon-viewer3d]").forEach(initViewer3d);
     root.addEventListener("click", (e) => {
       const btn = e.target.closest("button.toon-disclosure-btn[aria-controls]");
       if (!btn)
@@ -471,6 +597,7 @@
   }
 
   // src/auto.ts
+  globalThis.toonish = { registerViewer3d };
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", () => initToonish());
   else

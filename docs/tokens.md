@@ -41,6 +41,15 @@ The tokens are in `tokens/toonish.tokens.json`, in the W3C Design Tokens format.
 
 **History.** On 2026-11-19 Pedro replaced the yellow fill #f2c94c with bubblegum #ff94c8 (text variant #b3236f): he had started to dislike the yellow. The first set was cyan with orange, which was rejected. The second was cream, red and yellow, which looked like a default theme. Paper moved from cream to a cool grey on 2026-11-13.
 
+## Scene
+
+The 3D viewer reads two colours. Layer and status hues in a scene are the accent and state colours, which the engine reads from the page, so a theme change reaches the model.
+
+| Token | Value | Use |
+|---|---|---|
+| `scene.floor` | `#1a2266` | The stage behind a 3D model, a step lighter than the ground. |
+| `scene.grid` | `#2e3a8c` | The grid lines on a 3D scene's floor. |
+
 ## Palettes
 
 A palette dresses one strip of the page, such as a verdict banner. Four exist: ink, paper, violet and blue. Pedro liked all four on 2026-11-18 and chose `ink` for the verdict strip, because it draws the eye. A page asks for the role, so the choice stays one line to change. Each palette has six roles, written as `--toon-palette-<name>-<role>`.

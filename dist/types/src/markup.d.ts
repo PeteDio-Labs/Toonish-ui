@@ -1013,4 +1013,33 @@ export interface GlanceOptions {
  * its night mode, and the parts inside it switch to colours that read on ink. Put tiles in `<div class="toon-glances">`.
  */
 export declare const glance: (o: GlanceOptions) => string;
+export interface Viewer3dOptions {
+    /** Names the viewer for a screen reader and shows as its caption, such as "The lab, from above". Required. */
+    label: string;
+    /** The URL of the model, a `.glb` or `.gltf` file. The script fetches it only after you start the view. Required. */
+    model: string;
+    /** The URL of a still render of the same model. It shows first and stays when 3D cannot run. Required. */
+    still: string;
+    /** What the still shows, as text. Required. */
+    alt: string;
+    /** A text version of the model: what it holds and how its parts relate. Always in the page, so 3D is never the only way to read it. Required. */
+    summary: string;
+    /** The still's width in pixels. With `height` it reserves the space, so the page does not shift. Required. */
+    width: number;
+    /** The still's height in pixels. Required. */
+    height: number;
+    /** `tap` waits for the reader to press the button. `visible` also starts when the viewer scrolls into view, unless the device asks to reduce motion or save data. The default is `tap`. */
+    start?: 'tap' | 'visible';
+    /** The most frames a second the scene draws. 15 to 60. The default is 30. */
+    fps?: number;
+    /** Extra classes for the figure. */
+    cls?: string;
+}
+/**
+ * A 3D model viewer, phone first. It is markup only: a still image, a text version and three buttons, with the buttons hidden until `initToonish`
+ * finds a device that can run WebGL. The model and the three.js engine load only after the reader starts the view, so the page stays light and
+ * the still is the fallback when WebGL, the network or the model fails. Register an engine with `registerViewer3d`; `toonish-ui/viewer3d-three`
+ * is one that uses three.js. The scene pauses off screen, in a hidden tab and on the Pause button, and it never spins for a reader who asked for reduced motion.
+ */
+export declare const viewer3d: (o: Viewer3dOptions) => string;
 export {};

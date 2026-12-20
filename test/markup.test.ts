@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { group } from '../src/tokens.ts';
-import { HEX, badge, bars, burst, chip, esc, figure, fitSize, letters, row, button, shot, speedLines, stat, kicker, strip, list, skipLink, steps, sfx, deck, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, gears, settingsMenu, buildBadge, appbar, brief, statusRow, cells as miniCells, cycle, ring, timeline, glance, segmented, caseList, icon, ICON_NAMES, diagram, flowSteps } from '../src/markup.ts';
+import { HEX, badge, bars, burst, chip, esc, figure, fitSize, letters, row, button, shot, speedLines, stat, kicker, strip, list, skipLink, steps, sfx, deck, portrait, pager, delta, scale, scaleAxis, meter, meters, tabbar, tabpanel, disclosure, spark, uptime, line, statusTile, switchRow, verdict, readout, barsKey, chartTable, masthead, toggle, switchCard, gears, settingsMenu, buildBadge, appbar, brief, statusRow, cells as miniCells, cycle, ring, timeline, glance, segmented, caseList, icon, ICON_NAMES, diagram, flowSteps, viewer3d } from '../src/markup.ts';
 import type { IconName, IconTone } from '../src/markup.ts';
 
 test('esc escapes the five HTML characters', () => {
@@ -1008,4 +1008,25 @@ test('glance is a named group with a label, a figure, a line and a trusted body,
   expect(() => glance({ label: 'x', value: '1', size: 'xl' as never })).toThrow('unknown size');
   expect(() => glance({ label: 'x', value: '1', palette: 'night' as never })).toThrow('unknown palette');
   expect(() => glance({ label: 'x', value: '1', tone: 'yellow' as never })).toThrow('unknown tone');
+});
+
+test('viewer3d is a figure with a still, a hidden canvas, hidden buttons, a status line and a text version', () => {
+  const v = viewer3d({ label: 'The lab, from above', model: '/lab.glb', still: '/lab.png', alt: 'A slab', summary: 'One slab.', width: 640, height: 360 });
+  expect(v.startsWith('<figure class="toon-viewer3d" data-toon-viewer3d="tap" data-model="/lab.glb" data-fps="30">')).toBe(true);
+  expect(v).toContain('style="aspect-ratio:640 / 360"');
+  expect(v).toContain('<img class="toon-viewer3d-still" src="/lab.png" alt="A slab" width="640" height="360" decoding="async">');
+  expect(v).toContain('<canvas class="toon-viewer3d-canvas" hidden></canvas>');
+  expect(v.match(/data-toon-viewer3d-(go|pause|reset)[^>]*hidden/g)!.length).toBe(3); // no script, no dead button
+  expect(v).toContain('aria-pressed="false"');
+  expect(v).toContain('role="status"');
+  expect(v).toContain('<details class="toon-viewer3d-text"><summary>Read it as text</summary><p>One slab.</p></details>');
+  expect(v).toContain('<figcaption class="toon-viewer3d-caption">The lab, from above</figcaption>');
+  expect(viewer3d({ label: 'x', model: 'm', still: 's', alt: 'a', summary: 't', width: 4, height: 3, start: 'visible', fps: 60, cls: 'mine' })).toContain('data-toon-viewer3d="visible"');
+  expect(viewer3d({ label: EVIL, model: EVIL, still: EVIL, alt: EVIL, summary: EVIL, width: 4, height: 3, cls: EVIL }).includes('<img src=x')).toBe(false);
+  const o = { label: 'x', model: 'm', still: 's', alt: 'a', summary: 't', width: 4, height: 3 };
+  for (const k of ['label', 'model', 'still', 'alt', 'summary'] as const) expect(() => viewer3d({ ...o, [k]: ' ' })).toThrow(`${k} is required`);
+  expect(() => viewer3d({ ...o, width: 0 })).toThrow('width must be a whole number');
+  expect(() => viewer3d({ ...o, height: 1.5 })).toThrow('height must be a whole number');
+  expect(() => viewer3d({ ...o, start: 'now' as never })).toThrow('unknown start');
+  expect(() => viewer3d({ ...o, fps: 10 })).toThrow('fps must be');
 });

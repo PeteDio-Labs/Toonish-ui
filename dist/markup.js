@@ -1049,6 +1049,23 @@ var glance = (o) => {
   const cls = o.cls?.trim() ? ` ${esc(o.cls.trim())}` : "";
   return `<div class="toon-glance toon-glance-${size} toon-glance-${palette}${cls}" role="group" aria-label="${esc(o.label.trim())}">` + `<p class="toon-glance-label" aria-hidden="true">${esc(o.label.trim())}</p>${value}${detail}${body}</div>`;
 };
+var viewer3d = (o) => {
+  for (const k of ["label", "model", "still", "alt", "summary"])
+    if (!o[k]?.trim())
+      throw new Error(`viewer3d: ${k} is required`);
+  for (const k of ["width", "height"]) {
+    if (!Number.isInteger(o[k]) || o[k] <= 0)
+      throw new Error(`viewer3d: ${k} must be a whole number above 0, got ${String(o[k])}`);
+  }
+  const start = o.start ?? "tap";
+  if (start !== "tap" && start !== "visible")
+    throw new Error(`viewer3d: unknown start "${String(start)}": use tap or visible`);
+  const fps = o.fps ?? 30;
+  if (!Number.isInteger(fps) || fps < 15 || fps > 60)
+    throw new Error(`viewer3d: fps must be a whole number from 15 to 60, got ${String(fps)}`);
+  const label = esc(o.label.trim());
+  return `<figure class="toon-viewer3d${o.cls ? " " + esc(o.cls) : ""}" data-toon-viewer3d="${start}" data-model="${esc(o.model.trim())}" data-fps="${fps}">` + `<div class="toon-viewer3d-stage" style="aspect-ratio:${o.width} / ${o.height}">` + `<img class="toon-viewer3d-still" src="${esc(o.still.trim())}" alt="${esc(o.alt.trim())}" width="${o.width}" height="${o.height}" decoding="async">` + `<canvas class="toon-viewer3d-canvas" hidden></canvas></div>` + `<div class="toon-viewer3d-bar" role="group" aria-label="3D controls for ${label}">` + `<button type="button" class="toon-btn toon-viewer3d-go" data-toon-viewer3d-go hidden>Explore in 3D</button>` + `<button type="button" class="toon-btn toon-btn-paper toon-viewer3d-pause" data-toon-viewer3d-pause aria-pressed="false" hidden>Pause</button>` + `<button type="button" class="toon-btn toon-btn-paper toon-viewer3d-reset" data-toon-viewer3d-reset hidden>Reset view</button></div>` + `<p class="toon-viewer3d-status" role="status"></p>` + `<figcaption class="toon-viewer3d-caption">${label}</figcaption>` + `<details class="toon-viewer3d-text"><summary>Read it as text</summary><p>${esc(o.summary.trim())}</p></details></figure>`;
+};
 export {
   BADGE,
   HEX,
@@ -1112,5 +1129,6 @@ export {
   timeline,
   toggle,
   uptime,
-  verdict
+  verdict,
+  viewer3d
 };

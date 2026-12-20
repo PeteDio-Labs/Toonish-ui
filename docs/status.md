@@ -22,6 +22,7 @@ This page lists every component group, the version that added it, and the rules 
 | Dashboard and answer first | `statusTile`, `switchRow`, `switchCard`, `verdict`, `readout`, `buildBadge`, `appbar`, `brief`, `statusRow`, `cells`, `cycle` | Stable |
 | Controls | `toggle`, `segmented`, `settingsMenu`, `gears` | `segmented` is Recent (0.8.4) |
 | Glance | `glance`, `ring`, `timeline` | Recent (0.8.8) |
+| 3D viewer | `viewer3d` | Recent (0.8.9) |
 | Icons and diagrams | `icon`, `ICON_NAMES`, `diagram`, `flowSteps` | Recent (0.8.5) |
 
 ## Deprecations

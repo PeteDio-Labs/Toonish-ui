@@ -79,4 +79,6 @@
   --toon-duration-fast: 200ms;
   --toon-duration-normal: 300ms;
   --toon-duration-slow: 500ms;
+  --toon-scene-floor: #1a2266;
+  --toon-scene-grid: #2e3a8c;
 }

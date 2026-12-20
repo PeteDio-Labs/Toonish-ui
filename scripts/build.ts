@@ -49,6 +49,7 @@ emit('toon-palette', Object.fromEntries(Object.entries(group('palette')).map(([k
   return [k, hex];
 })));
 emit('toon-duration', group('duration'));
+emit('toon-scene', group('scene'));
 await Bun.write(`${dist}/theme.css`, `/* Generated from tokens/toonish.tokens.json. For Tailwind v4: @import "tailwindcss"; @import "toonish-ui/theme.css"; */\n@theme {\n${theme.join('\n')}\n}\n`);
 
 // 3. Component CSS: base rules and components, with Tailwind v4 and the kit's own theme.
@@ -74,6 +75,12 @@ for (const [entry, out, format] of [
   if (!r.success) throw new Error(`bun build ${entry} failed:\n${r.logs.join('\n')}`);
   await Bun.write(`${dist}/${out}`, r.outputs[0]!);
 }
+// The three.js engine keeps `three` external: a consumer's bundler resolves it, and a page that never starts a view never loads it.
+{
+  const r = await Bun.build({ entrypoints: ['src/viewer3d-three.ts'], target: 'browser', format: 'esm', naming: 'viewer3d-three.js', external: ['three', 'three/*'] });
+  if (!r.success) throw new Error(`bun build src/viewer3d-three.ts failed:\n${r.logs.join('\n')}`);
+  await Bun.write(`${dist}/viewer3d-three.js`, r.outputs[0]!);
+}
 run(['bunx', 'tsc', '-p', 'tsconfig.build.json']);
 
 // 5. Fonts: the four woff2 files that src/fonts.css names.
@@ -88,7 +95,7 @@ const must = ['.toon-btn', '.toon-card', '.toon-modal', '.toon-badge', '.toon-na
 const missing = must.filter((s) => !css.includes(s));
 if (missing.length) throw new Error(`dist/toonish.css is missing ${missing.join(', ')}: the safelist or the entry matched nothing`);
 if (/box-sizing:\s*border-box;\s*border-width:\s*0/.test(css)) throw new Error('dist/toonish.css carries the preflight reset, which would reset a consumer page');
-for (const f of ['tokens.css', 'tokens.json', 'theme.css', 'toonish.min.css', 'toonish.js', 'index.js', 'markup.js', 'types/src/index.d.ts']) {
+for (const f of ['tokens.css', 'tokens.json', 'theme.css', 'toonish.min.css', 'toonish.js', 'index.js', 'markup.js', 'viewer3d-three.js', 'types/src/index.d.ts']) {
   if (Bun.file(`${dist}/${f}`).size === 0) throw new Error(`dist/${f} is missing or empty`);
 }
 const fontUrls = [...css.matchAll(/url\(\.\/fonts\/([^)]+)\)/g)].map((m) => m[1]!);

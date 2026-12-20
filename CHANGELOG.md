@@ -5,6 +5,19 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.9] - 2026-12-20
+
+### Added
+
+- `viewer3d()` and `toon-viewer3d`: a phone-first 3D model viewer. A still and a text version are in the page, and the model loads only after the reader presses Explore in 3D. It draws only while on screen, in a visible tab and unpaused, caps its frame rate, never spins for a reader who asked for reduced motion, and falls back to the still when WebGL, the network or the model fails.
+- `registerViewer3d()` and the engine contract in `src/viewer3d.ts`. The kit holds no 3D code of its own.
+- `toonish-ui/viewer3d-three`: an engine that uses three.js, an optional peer dependency that stays external to the bundle.
+- The `scene.floor` and `scene.grid` tokens for the stage and its grid.
+
+### Notes
+
+- Pedro asked for the 3D pieces to live in the kit so the portfolio and the stack view share them (PET-1132, PET-1133, PET-1134), and set the bump as a patch.
+
 ## [0.8.8] - 2026-12-16
 
 ### Added

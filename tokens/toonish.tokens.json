@@ -114,5 +114,11 @@
     "fast": { "$value": { "value": 200, "unit": "ms" } },
     "normal": { "$value": { "value": 300, "unit": "ms" } },
     "slow": { "$value": { "value": 500, "unit": "ms" } }
+  },
+  "scene": {
+    "$type": "color",
+    "$description": "The 3D viewer: the colour behind a model and the colour of its floor grid. Layer and status hues in a scene are the accent and state colours, which the engine reads from the page.",
+    "floor": { "$value": "#1a2266", "$description": "The stage behind a 3D model, a step lighter than the ground." },
+    "grid": { "$value": "#2e3a8c", "$description": "The grid lines on a 3D scene's floor." }
   }
 }

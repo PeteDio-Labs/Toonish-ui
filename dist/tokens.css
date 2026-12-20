@@ -78,4 +78,6 @@
   --toon-duration-fast: 0.2s;
   --toon-duration-normal: 0.3s;
   --toon-duration-slow: 0.5s;
+  --toon-scene-floor: #1a2266; /** The stage behind a 3D model, a step lighter than the ground. */
+  --toon-scene-grid: #2e3a8c; /** The grid lines on a 3D scene's floor. */
 }
