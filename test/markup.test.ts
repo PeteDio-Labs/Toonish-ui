@@ -10,7 +10,7 @@ test('esc escapes the five HTML characters', () => {
 test('letters wraps each character in a span and escapes it', () => {
   const html = letters('a<b c', 'blue');
   expect(html).toContain('<span>a</span><span>&lt;</span><span>b</span>');
-  expect(html).toContain('--toon-fill:#5f8dff; --toon-shade:#ff94c8');
+  expect(html).toContain('--toon-fill:#6fa6dc; --toon-shade:#dca994');
   expect(html.match(/class="toon-word"/g)).toHaveLength(2);
   expect(html).not.toContain('<b');
 });
@@ -33,7 +33,7 @@ test('fitSize shrinks with the longest word, never below 18 or above max', () =>
 test('burst draws 24 points in the accent colour', () => {
   const svg = burst('violet', 'x');
   expect(svg.match(/points="([^"]+)"/)![1]!.split(' ')).toHaveLength(24);
-  expect(svg).toContain('fill="#a995f0"');
+  expect(svg).toContain('fill="#a99ad0"');
 });
 
 test('figure sizes the flat type from the value', () => {
@@ -97,7 +97,7 @@ test('row renders its parts, omits the empty ones and escapes', () => {
   const html = row({ lead: 'Nov 1', title: '<x>', sub: 's', aside: 'a', dot: 'red' });
   expect(html).toContain('toon-row-lead');
   expect(html).toContain('&lt;x&gt;');
-  expect(html).toContain('--toon-dot:#ff4b3e');
+  expect(html).toContain('--toon-dot:#e0834a');
   expect(row({ title: 't' })).toBe('<div class="toon-row" role="listitem"><span class="toon-row-body"><b>t</b></span></div>');
 });
 
@@ -190,7 +190,7 @@ test('strip renders linked and plain cells, sets the column count and escapes', 
   const html = strip([{ value: '21', label: 'studies', href: '/work.html' }, { value: '~594', label: 'packages', accent: 'red' }], { label: 'Proof' });
   expect(html).toContain('role="list" aria-label="Proof" style="--toon-cols:2"');
   expect(html).toContain('<a class="toon-strip-item" href="/work.html">');
-  expect(html).toContain('<div class="toon-strip-item"><span class="toon-strip-value" style="--toon-fill:#b3261b">~594</span>');
+  expect(html).toContain('<div class="toon-strip-item"><span class="toon-strip-value" style="--toon-fill:#aa521d">~594</span>');
   expect(html.match(/<li class="toon-strip-cell">/g)).toHaveLength(2);
   // A space separates the figure from its label, so the link's name reads "21 studies" and not "21studies".
   expect(html).toContain('>21</span> <span class="toon-strip-label">studies</span>');
@@ -219,7 +219,7 @@ test('sfx letters each character, is the same every time, and is decoration only
   expect(a).toBe(sfx('MERGE!', 'red'));
   expect(a).toContain('aria-hidden="true"');
   expect(a.match(/<span style="--n:/g)).toHaveLength(6);
-  expect(a).toContain('--toon-fill:#ff4b3e; --toon-shade:#ff94c8');
+  expect(a).toContain('--toon-fill:#e0834a; --toon-shade:#dca994');
   // Letters differ from one another in turn, rise and size.
   const turns = [...a.matchAll(/--r:(-?\d+)deg/g)].map((m) => m[1]);
   expect(new Set(turns).size).toBeGreaterThan(3);
@@ -338,7 +338,7 @@ test('a11y contract: list is a labelled list of listitems, skipLink points at an
   expect(skipLink()).toBe('<a class="toon-skip" href="#main">Skip to content</a>');
   expect(() => skipLink('a b')).toThrow('not a valid id');
   expect(deck(['a', 'b'], { label: 'L' })).toContain('role="group" aria-roledescription="slide" aria-label="1 of 2"');
-  expect(figure('214', 'blue', 52, 200)).toContain('--toon-fill:#2a57d6');
+  expect(figure('214', 'blue', 52, 200)).toContain('--toon-fill:#2b6eb0');
 });
 
 const EVIL = '"><img src=x onerror=alert(1)>';
@@ -505,12 +505,12 @@ test('spark writes role img with the generated trend label, and one dot per read
   expect(s).toContain('toon-spark toon-spark-sm');
   expect(s).toContain('viewBox="0 0 64 20"');
   expect(s.match(/<circle/g)).toHaveLength(8);
-  expect(s).toContain('r="3" fill="#5f8dff"');
+  expect(s).toContain('r="3" fill="#6fa6dc"');
   expect(s).not.toContain('toon-spark-target');
   const lg = spark([0, 100], { label: 'x', size: 'lg', accent: 'red', target: 50 });
   expect(lg).toContain('viewBox="0 0 120 32"');
   expect(lg).toContain('toon-spark-target');
-  expect(lg).toContain('fill="#ff4b3e"');
+  expect(lg).toContain('fill="#e0834a"');
 });
 
 test('spark escapes the label and throws on bad input', () => {

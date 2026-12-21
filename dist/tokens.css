@@ -1,44 +1,44 @@
 :root {
-  --toon-color-ground: #0c1240; /** Page background, deep navy. */
-  --toon-color-ink: #0a0a1f; /** Outlines, and text on every fill. */
-  --toon-color-paper: #eceff3; /** Panels and bubbles; text on the ground. */
-  --toon-color-blue: #5f8dff;
-  --toon-color-red: #ff4b3e;
-  --toon-color-yellow: #ff94c8;
-  --toon-color-violet: #a995f0;
-  --toon-color-blue-text: #2a57d6; /** Blue for large figures on paper. The fill blue is 2.7:1 on paper; this is 5.3:1. */
-  --toon-color-red-text: #b3261b; /** Red for large figures on paper (5.7:1). */
-  --toon-color-violet-text: #6b4fd6; /** Violet for large figures on paper (4.9:1). */
-  --toon-color-yellow-text: #b3236f; /** The accent for large figures on paper (5.4:1). The fill is 1.8:1 on paper. */
-  --toon-color-green: #4ccf8f; /** The ok state: a fill and a shadow. Not a fifth accent. Green says healthy, clear or serving, and nothing else. */
-  --toon-color-green-text: #0f6e42; /** Green for an ok state's text on paper (5.5:1). The fill green is 1.7:1 on paper. */
-  --toon-color-muted: #4a4d78; /** Secondary text on paper. */
-  --toon-color-mist: #b9bde0; /** Secondary text on the ground, and the quiet fill for a closed or inactive state. */
-  --toon-color-rule: #d3d8e0; /** Grid lines and the current-row fill on paper. */
-  --toon-palette-ink-fill: #0a0a1f; /** Ink palette: a dark strip. Its edge is mist, because ink on the navy ground is 1.09:1. */
-  --toon-palette-ink-text: #eceff3; /** 16.9:1 on the ink fill. */
-  --toon-palette-ink-state: #ff4b3e; /** The state word on ink: 5.9:1. */
-  --toon-palette-ink-edge: #b9bde0; /** 9.7:1 against the ground. */
-  --toon-palette-ink-shadow: #5f8dff;
-  --toon-palette-ink-accent: #ff4b3e; /** Lettering fill, with a paper outline. Decoration. */
-  --toon-palette-paper-fill: #eceff3; /** Paper palette: a light strip. */
-  --toon-palette-paper-text: #0a0a1f; /** 16.9:1 on the paper fill. */
-  --toon-palette-paper-state: #b3261b; /** The state word on paper: 5.7:1. */
-  --toon-palette-paper-edge: #0a0a1f;
-  --toon-palette-paper-shadow: #5f8dff;
-  --toon-palette-paper-accent: #ff4b3e; /** Lettering fill, with an ink outline. Decoration. */
-  --toon-palette-violet-fill: #a995f0; /** Violet palette. 7.0:1 against the ground. */
-  --toon-palette-violet-text: #0a0a1f; /** 7.7:1 on the violet fill. */
-  --toon-palette-violet-state: #0a0a1f; /** The state word is ink, because red on violet fails. */
-  --toon-palette-violet-edge: #0a0a1f;
-  --toon-palette-violet-shadow: #5f8dff;
-  --toon-palette-violet-accent: #eceff3; /** Lettering fill, with an ink outline. Decoration. */
-  --toon-palette-blue-fill: #5f8dff; /** Blue palette. 5.7:1 against the ground. */
-  --toon-palette-blue-text: #0a0a1f; /** 6.3:1 on the blue fill. */
-  --toon-palette-blue-state: #0a0a1f; /** The state word is ink, because red on blue fails. */
-  --toon-palette-blue-edge: #0a0a1f;
-  --toon-palette-blue-shadow: #a995f0;
-  --toon-palette-blue-accent: #eceff3; /** Lettering fill, with an ink outline. Decoration. */
+  --toon-color-ground: #0a2a33; /** Page background, deep teal. */
+  --toon-color-ink: #061a20; /** Outlines, and text on every fill. */
+  --toon-color-paper: #e9eeee; /** Panels and bubbles; text on the ground. */
+  --toon-color-blue: #6fa6dc;
+  --toon-color-red: #e0834a;
+  --toon-color-yellow: #dca994;
+  --toon-color-violet: #a99ad0;
+  --toon-color-blue-text: #2b6eb0; /** Blue for large figures on paper. The fill blue is 2.7:1 on paper; this is 5.3:1. */
+  --toon-color-red-text: #aa521d; /** Red for large figures on paper (5.7:1). */
+  --toon-color-violet-text: #755db4; /** Violet for large figures on paper (4.9:1). */
+  --toon-color-yellow-text: #a45538; /** The accent for large figures on paper (5.4:1). The fill is 1.8:1 on paper. */
+  --toon-color-green: #86c49b; /** The ok state: a fill and a shadow. Not a fifth accent. Green says healthy, clear or serving, and nothing else. */
+  --toon-color-green-text: #3a774f; /** Green for an ok state's text on paper (5.5:1). The fill green is 1.7:1 on paper. */
+  --toon-color-muted: #3f5a61; /** Secondary text on paper. */
+  --toon-color-mist: #b4cdd2; /** Secondary text on the ground, and the quiet fill for a closed or inactive state. */
+  --toon-color-rule: #d0d9da; /** Grid lines and the current-row fill on paper. */
+  --toon-palette-ink-fill: #061a20; /** Ink palette: a dark strip. Its edge is mist, because ink on the teal ground is 1.09:1. */
+  --toon-palette-ink-text: #e9eeee; /** 16.9:1 on the ink fill. */
+  --toon-palette-ink-state: #e0834a; /** The state word on ink: 5.9:1. */
+  --toon-palette-ink-edge: #b4cdd2; /** 9.7:1 against the ground. */
+  --toon-palette-ink-shadow: #6fa6dc;
+  --toon-palette-ink-accent: #e0834a; /** Lettering fill, with a paper outline. Decoration. */
+  --toon-palette-paper-fill: #e9eeee; /** Paper palette: a light strip. */
+  --toon-palette-paper-text: #061a20; /** 16.9:1 on the paper fill. */
+  --toon-palette-paper-state: #aa521d; /** The state word on paper: 5.7:1. */
+  --toon-palette-paper-edge: #061a20;
+  --toon-palette-paper-shadow: #6fa6dc;
+  --toon-palette-paper-accent: #e0834a; /** Lettering fill, with an ink outline. Decoration. */
+  --toon-palette-violet-fill: #a99ad0; /** Violet palette. 7.0:1 against the ground. */
+  --toon-palette-violet-text: #061a20; /** 7.7:1 on the violet fill. */
+  --toon-palette-violet-state: #061a20; /** The state word is ink, because red on violet fails. */
+  --toon-palette-violet-edge: #061a20;
+  --toon-palette-violet-shadow: #6fa6dc;
+  --toon-palette-violet-accent: #e9eeee; /** Lettering fill, with an ink outline. Decoration. */
+  --toon-palette-blue-fill: #6fa6dc; /** Blue palette. 5.7:1 against the ground. */
+  --toon-palette-blue-text: #061a20; /** 6.3:1 on the blue fill. */
+  --toon-palette-blue-state: #061a20; /** The state word is ink, because red on blue fails. */
+  --toon-palette-blue-edge: #061a20;
+  --toon-palette-blue-shadow: #a99ad0;
+  --toon-palette-blue-accent: #e9eeee; /** Lettering fill, with an ink outline. Decoration. */
   --toon-font-family-display: 'IBM Plex Sans', system-ui, sans-serif;
   --toon-font-family-comic: Bangers, 'Arial Black', Impact, sans-serif;
   --toon-font-family-body: 'IBM Plex Sans', system-ui, sans-serif;
@@ -67,17 +67,17 @@
   --toon-radius-sheet: 28px;
   --toon-radius-toon: 10px;
   --toon-border-toon: 2px;
-  --toon-shadow-blue: 4px 4px 0 #5f8dff;
-  --toon-shadow-red: 4px 4px 0 #ff4b3e;
-  --toon-shadow-yellow: 4px 4px 0 #ff94c8;
-  --toon-shadow-violet: 4px 4px 0 #a995f0;
-  --toon-shadow-lift: 6px 7px 0 var(--toon-shadow, #ff4b3e);
-  --toon-shadow-press: 0 0 0 var(--toon-shadow, #ff4b3e);
+  --toon-shadow-blue: 4px 4px 0 #6fa6dc;
+  --toon-shadow-red: 4px 4px 0 #e0834a;
+  --toon-shadow-yellow: 4px 4px 0 #dca994;
+  --toon-shadow-violet: 4px 4px 0 #a99ad0;
+  --toon-shadow-lift: 6px 7px 0 var(--toon-shadow, #e0834a);
+  --toon-shadow-press: 0 0 0 var(--toon-shadow, #e0834a);
   --toon-ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275); /** House spring. */
   --toon-ease-bounce: cubic-bezier(0.34, 1.8, 0.5, 1); /** Toon overshoot. */
   --toon-duration-fast: 0.2s;
   --toon-duration-normal: 0.3s;
   --toon-duration-slow: 0.5s;
-  --toon-scene-floor: #1a2266; /** The stage behind a 3D model, a step lighter than the ground. */
-  --toon-scene-grid: #2e3a8c; /** The grid lines on a 3D scene's floor. */
+  --toon-scene-floor: #12404c; /** The stage behind a 3D model, a step lighter than the ground. */
+  --toon-scene-grid: #1f5866; /** The grid lines on a 3D scene's floor. */
 }

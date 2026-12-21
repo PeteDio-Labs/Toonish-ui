@@ -60,7 +60,7 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 | `toon-diagram` | `<figure>` with an `<svg role="img" aria-label>`, a legend and an `<ol>` | Required label, and required `steps` that say the flow in words | None | Line style is never the only cue: each connector has a number, and the legend and the steps name its kind. Arrowheads are polygons, not markers. |
 | `toon-flow` | `<ol aria-label>` of cards | Required label | None | The number is `aria-hidden` because the list gives the order. The arrow says "to" and the kind is a word. |
 
-**Contrast on paper.** The fill accents are for the navy ground and for shapes. Large text on paper uses the `-text` accents. `figure()` and `strip()` do this for you.
+**Contrast on paper.** The fill accents are for the teal ground and for shapes. Large text on paper uses the `-text` accents. `figure()` and `strip()` do this for you.
 
 **Heading order.** A page has one `h1`. Headings never skip a level. A comic word that acts as a heading keeps a real heading element with its text in `sr-only` when the letters would read badly.
 
@@ -81,7 +81,7 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 - `toon-page` wraps the page and clips sideways overflow, so a decoration that pokes out cannot widen the document.
 - `toon-reveal` marks a block that rises in when it scrolls into view. The script adds `toon-js` to `<html>`, then `toon-in` to the block. Without script, the block shows.
 - `toon-motion` and `toon-motion-label` make the motion toggle button. The label hides on a phone and shows from `sm`.
-- `toon-pop`, `toon-wiggle`, `toon-blink` and `toon-boing` are animation classes. `toon-dots` on `<body>` draws a halftone ground: faint white dots on a fixed layer behind the page, fading out down the screen. The dots are decoration and sit at 7% white, so text keeps its contrast. Raised surfaces (`toon-card`, `toon-panel`, `toon-frame`, `toon-list`, `toon-strip`, `toon-nav`, `toon-btn`, `toon-pager-link`, `toon-stat`, `toon-table-wrap`, `toon-switch-card`, `toon-bubble`) also cast a soft blurred shadow, because the near-black outline and hard shadow barely show on the navy ground. Add `toon-flat` to one element to turn the blur off. Every animation stops under `prefers-reduced-motion` and `data-motion="off"`.
+- `toon-pop`, `toon-wiggle`, `toon-blink` and `toon-boing` are animation classes. `toon-dots` on `<body>` draws a halftone ground: faint white dots on a fixed layer behind the page, fading out down the screen. The dots are decoration and sit at 7% white, so text keeps its contrast. Raised surfaces (`toon-card`, `toon-panel`, `toon-frame`, `toon-list`, `toon-strip`, `toon-nav`, `toon-btn`, `toon-pager-link`, `toon-stat`, `toon-table-wrap`, `toon-switch-card`, `toon-bubble`) also cast a soft blurred shadow, because the near-black outline and hard shadow barely show on the teal ground. Add `toon-flat` to one element to turn the blur off. Every animation stops under `prefers-reduced-motion` and `data-motion="off"`.
 
 ### Type
 
@@ -206,7 +206,7 @@ Six parts for pages that track values over time: a board of calls, a likelihood 
 
 `toon-delta` is a signed change such as `▲ 4`, `▼ 32` or `· 0`. Modifiers: `toon-delta-up`, `toon-delta-down`, `toon-delta-flat`, `toon-delta-invert` and `toon-delta-ground`. Helper: `delta(n, { unit, invert, ground })`.
 
-- On paper, up is `red-text`, down is `blue-text` and flat is `muted`. `ground` uses `red`, `blue` and `mist` for the navy ground.
+- On paper, up is `red-text`, down is `blue-text` and flat is `muted`. `ground` uses `red`, `blue` and `mist` for the teal ground.
 - `invert` swaps the colours for a measure where down is good. The glyph still says which way it moved.
 - `aria-label` says "up 4 points". A `unit` of `%` says "percent", and another unit is spoken as written.
 
@@ -240,7 +240,7 @@ Six parts for pages that track values over time: a board of calls, a likelihood 
 - An icon is decoration. It is `aria-hidden` unless you pass `label`, and the text beside it must say what it means.
 - `tone` is `ui`, `actor`, `service`, `secure` or `alert`. It chooses the fill that a theme paints on the icon's body shapes. Each icon has a default tone, so `vault` is `secure` and `user` is `actor`.
 - A button keeps its icon a plain line in every theme, so it reads on the button's own fill.
-- The `comic` theme draws ink outlines, so use it on paper, on a tile or on a button. On the navy page ground, use `line`, which takes the surrounding text colour.
+- The `comic` theme draws ink outlines, so use it on paper, on a tile or on a button. On the teal page ground, use `line`, which takes the surrounding text colour.
 
 **Icon themes.** A theme changes how every icon looks without changing a line of markup. Set `data-icon-theme="comic"` on `<html>` to theme the page, or on any element to theme one subtree. Call `setIconTheme('comic')` to switch at run time: it sets the attribute and keeps the choice in `localStorage`, and `initToonish` restores it. `iconTheme(el)` reads the theme in force. `ICON_THEMES` lists the names, and a name outside it throws.
 
@@ -321,7 +321,7 @@ Slots in the panel, all optional, in this order:
 
 Four parts for a status dashboard: an uptime strip, a line chart, a status tile and a service switch row. They follow the desk rules above, and add these.
 
-- **Put them on paper.** Draw each one inside a `toon-card` or another paper surface. Their text and strokes are ink and the deeper `-text` accents, which fail contrast on the navy ground.
+- **Put them on paper.** Draw each one inside a `toon-card` or another paper surface. Their text and strokes are ink and the deeper `-text` accents, which fail contrast on the teal ground.
 - **Colour is never the only cue.** A glyph (`✓`, `!`, `✕`, `?`), a height, a hatch, a dash pattern, a marker shape or a word says the same thing.
 - **`unknown` is a state, and it never reads as ok.** Every state count includes it.
 - **Every chart has a text equivalent.** The line chart carries a table. The uptime strip is a list of spoken cells with a summary line. For `bars()`, write your own `<details>` table.
@@ -385,7 +385,7 @@ Four parts for a view that answers one question. Lead with the `verdict()`, put 
 
 `toon-readout` says what a view read: counts, the age of the read and the source. Parts: `toon-readout-label`, `toon-readout-text`. Helper: `readout(text, { label, onPaper, cls })`.
 
-- It sits on the navy ground: paper text at 15 px with a 1.55 line height and a 62-character measure, under a yellow mono label. The label defaults to "What was read".
+- It sits on the teal ground: paper text at 15 px with a 1.55 line height and a 62-character measure, under a yellow mono label. The label defaults to "What was read".
 - `onPaper` adds `toon-readout-paper` for a paper surface, where the label and the rule are ink.
 - It is the last line of a section. Position and size rank it below the answer. Do not lower its opacity or shrink it below 15 px: a line that is hard to read is not quiet, it is unread.
 
@@ -506,7 +506,7 @@ An element with `data-toon-toggle` is a group of buttons where one is pressed at
 All decoration is `aria-hidden`.
 
 - `toon-burst`, `toon-burst-hero`, `toon-burst-spin`: an SVG starburst. Helper: `burst(accent, cls)`.
-- `toon-speed`, `toon-speed-hero`, `toon-speed-line`: a fan of yellow speed lines behind a panel. Helper: `speedLines(cls)`. Yellow, because ink vanishes on the navy ground.
+- `toon-speed`, `toon-speed-hero`, `toon-speed-line`: a fan of yellow speed lines behind a panel. Helper: `speedLines(cls)`. Yellow, because ink vanishes on the teal ground.
 - `toon-sfx`, `toon-sfx-sm`, `toon-sfx-lg`, `toon-sfx-ghost`, `toon-sfx-corner`: floating sound-effect lettering. Helper: `sfx(text, accent, { size, ghost, corner })`.
   - Each letter has its own turn, rise and size, derived from its index, so the same word always letters the same way.
   - You position it with `absolute` inside a `relative` parent. `toon-sfx-corner` instead pins it as a sticker to the top right corner at every width.

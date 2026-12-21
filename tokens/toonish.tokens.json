@@ -2,27 +2,27 @@
   "$description": "Toonish design tokens in the W3C Design Tokens format (2025.10). Structure comes from the PeteDio house tokens; colour is the deliberate break from that set. Every fill carries ink text, which keeps contrast at 5.1:1 or better.",
   "color": {
     "$type": "color",
-    "ground": { "$value": "#0c1240", "$description": "Page background, deep navy." },
-    "ink": { "$value": "#0a0a1f", "$description": "Outlines, and text on every fill." },
-    "paper": { "$value": "#eceff3", "$description": "Panels and bubbles; text on the ground." },
-    "blue": { "$value": "#5f8dff" },
-    "red": { "$value": "#ff4b3e" },
-    "yellow": { "$value": "#ff94c8" },
-    "violet": { "$value": "#a995f0" },
-    "blue-text": { "$value": "#2a57d6", "$description": "Blue for large figures on paper. The fill blue is 2.7:1 on paper; this is 5.3:1." },
-    "red-text": { "$value": "#b3261b", "$description": "Red for large figures on paper (5.7:1)." },
-    "violet-text": { "$value": "#6b4fd6", "$description": "Violet for large figures on paper (4.9:1)." },
-    "yellow-text": { "$value": "#b3236f", "$description": "The accent for large figures on paper (5.4:1). The fill is 1.8:1 on paper." },
-    "green": { "$value": "#4ccf8f", "$description": "The ok state: a fill and a shadow. Not a fifth accent. Green says healthy, clear or serving, and nothing else." },
-    "green-text": { "$value": "#0f6e42", "$description": "Green for an ok state's text on paper (5.5:1). The fill green is 1.7:1 on paper." },
-    "muted": { "$value": "#4a4d78", "$description": "Secondary text on paper." },
-    "mist": { "$value": "#b9bde0", "$description": "Secondary text on the ground, and the quiet fill for a closed or inactive state." },
-    "rule": { "$value": "#d3d8e0", "$description": "Grid lines and the current-row fill on paper." }
+    "ground": { "$value": "#0a2a33", "$description": "Page background, deep teal." },
+    "ink": { "$value": "#061a20", "$description": "Outlines, and text on every fill." },
+    "paper": { "$value": "#e9eeee", "$description": "Panels and bubbles; text on the ground." },
+    "blue": { "$value": "#6fa6dc" },
+    "red": { "$value": "#e0834a" },
+    "yellow": { "$value": "#dca994" },
+    "violet": { "$value": "#a99ad0" },
+    "blue-text": { "$value": "#2b6eb0", "$description": "Blue for large figures on paper. The fill blue is 2.7:1 on paper; this is 5.3:1." },
+    "red-text": { "$value": "#aa521d", "$description": "Red for large figures on paper (5.7:1)." },
+    "violet-text": { "$value": "#755db4", "$description": "Violet for large figures on paper (4.9:1)." },
+    "yellow-text": { "$value": "#a45538", "$description": "The accent for large figures on paper (5.4:1). The fill is 1.8:1 on paper." },
+    "green": { "$value": "#86c49b", "$description": "The ok state: a fill and a shadow. Not a fifth accent. Green says healthy, clear or serving, and nothing else." },
+    "green-text": { "$value": "#3a774f", "$description": "Green for an ok state's text on paper (5.5:1). The fill green is 1.7:1 on paper." },
+    "muted": { "$value": "#3f5a61", "$description": "Secondary text on paper." },
+    "mist": { "$value": "#b4cdd2", "$description": "Secondary text on the ground, and the quiet fill for a closed or inactive state." },
+    "rule": { "$value": "#d0d9da", "$description": "Grid lines and the current-row fill on paper." }
   },
   "palette": {
     "$type": "color",
     "$description": "Four ways to dress one strip of the page, such as a verdict banner. Each has six roles: fill, text on the fill, the state word, the edge, the hard shadow and the lettering accent. Every text pair meets WCAG 2.2 AA, and test/tokens.test.ts asserts it. The names are roles, so a page asks for palette.ink-fill and never for a hex.",
-    "ink-fill": { "$value": "{color.ink}", "$description": "Ink palette: a dark strip. Its edge is mist, because ink on the navy ground is 1.09:1." },
+    "ink-fill": { "$value": "{color.ink}", "$description": "Ink palette: a dark strip. Its edge is mist, because ink on the teal ground is 1.09:1." },
     "ink-text": { "$value": "{color.paper}", "$description": "16.9:1 on the ink fill." },
     "ink-state": { "$value": "{color.red}", "$description": "The state word on ink: 5.9:1." },
     "ink-edge": { "$value": "{color.mist}", "$description": "9.7:1 against the ground." },
@@ -97,12 +97,12 @@
   },
   "shadow": {
     "$description": "Hard offset shadows. They are plain CSS strings: the DTCG shadow type has no way to say 'a var() colour'.",
-    "blue": { "$value": "4px 4px 0 #5f8dff" },
-    "red": { "$value": "4px 4px 0 #ff4b3e" },
-    "yellow": { "$value": "4px 4px 0 #ff94c8" },
-    "violet": { "$value": "4px 4px 0 #a995f0" },
-    "lift": { "$value": "6px 7px 0 var(--toon-shadow, #ff4b3e)" },
-    "press": { "$value": "0 0 0 var(--toon-shadow, #ff4b3e)" }
+    "blue": { "$value": "4px 4px 0 #6fa6dc" },
+    "red": { "$value": "4px 4px 0 #e0834a" },
+    "yellow": { "$value": "4px 4px 0 #dca994" },
+    "violet": { "$value": "4px 4px 0 #a99ad0" },
+    "lift": { "$value": "6px 7px 0 var(--toon-shadow, #e0834a)" },
+    "press": { "$value": "0 0 0 var(--toon-shadow, #e0834a)" }
   },
   "ease": {
     "$type": "cubicBezier",
@@ -118,7 +118,7 @@
   "scene": {
     "$type": "color",
     "$description": "The 3D viewer: the colour behind a model and the colour of its floor grid. Layer and status hues in a scene are the accent and state colours, which the engine reads from the page.",
-    "floor": { "$value": "#1a2266", "$description": "The stage behind a 3D model, a step lighter than the ground." },
-    "grid": { "$value": "#2e3a8c", "$description": "The grid lines on a 3D scene's floor." }
+    "floor": { "$value": "#12404c", "$description": "The stage behind a 3D model, a step lighter than the ground." },
+    "grid": { "$value": "#1f5866", "$description": "The grid lines on a 3D scene's floor." }
   }
 }

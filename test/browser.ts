@@ -85,12 +85,12 @@ try {
     for (const [f, loaded] of fonts as [string, boolean][]) eq(loaded, true, `${name}: font ${f} loaded`);
 
     const style = (sel: string, prop: string) => page.$eval(sel, (el, p) => getComputedStyle(el).getPropertyValue(p), prop);
-    eq(await style('.toon-btn', 'background-color'), 'rgb(95, 141, 255)', `${name}: .toon-btn fill is blue`);
+    eq(await style('.toon-btn', 'background-color'), 'rgb(111, 166, 220)', `${name}: .toon-btn fill is blue`);
     eq(await style('.toon-btn', 'border-top-width'), '2px', `${name}: .toon-btn border is 2px`);
-    eq(await style('.toon-btn', 'color'), 'rgb(10, 10, 31)', `${name}: .toon-btn text is ink`);
+    eq(await style('.toon-btn', 'color'), 'rgb(6, 26, 32)', `${name}: .toon-btn text is ink`);
     eq(await style('.toon-card', 'border-top-width'), '2px', `${name}: .toon-card draws its border`);
-    eq(await style('.toon-card', 'background-color'), 'rgb(236, 239, 243)', `${name}: .toon-card fill is paper`);
-    eq(await style('body', 'background-color'), 'rgb(12, 18, 64)', `${name}: body is the navy ground`);
+    eq(await style('.toon-card', 'background-color'), 'rgb(233, 238, 238)', `${name}: .toon-card fill is paper`);
+    eq(await style('body', 'background-color'), 'rgb(10, 42, 51)', `${name}: body is the teal ground`);
     eq(await style('.toon-btn', 'font-family'), '"IBM Plex Sans", system-ui, sans-serif', `${name}: .toon-btn uses the body family`);
 
     // Nothing may widen the page: a phone browser stretches its layout viewport to fit any overflow.
@@ -99,7 +99,7 @@ try {
 
     // Shot: the panel keeps the ink border and paper fill, the image fits the panel, the badge overlaps the corner, the transcript is text.
     eq(await style('.toon-shot-panel', 'border-top-width'), '2px', `${name}: .toon-shot-panel border is 2px`);
-    eq(await style('.toon-shot-panel', 'background-color'), 'rgb(236, 239, 243)', `${name}: .toon-shot-panel fill is paper`);
+    eq(await style('.toon-shot-panel', 'background-color'), 'rgb(233, 238, 238)', `${name}: .toon-shot-panel fill is paper`);
     const shotBox = await page.evaluate(() => {
       const panel = document.querySelector('.toon-shot-panel')!.getBoundingClientRect();
       const img = document.querySelector('.toon-shot-panel img') as HTMLImageElement;
@@ -112,9 +112,9 @@ try {
     eq(await page.$eval('.toon-shot-text', (d) => (d as HTMLDetailsElement).open && d.querySelectorAll('p').length), 2, `${name}: shot transcript is open with 2 lines`);
 
     // Data components: tiles, list, bars and table keep the paper fill and border, and the bars have real heights.
-    eq(await style('.toon-stat', 'background-color'), 'rgb(236, 239, 243)', `${name}: .toon-stat fill is paper`);
+    eq(await style('.toon-stat', 'background-color'), 'rgb(233, 238, 238)', `${name}: .toon-stat fill is paper`);
     eq(await style('.toon-stat', 'border-top-width'), '2px', `${name}: .toon-stat draws its border`);
-    eq(await style('.toon-stat-label', 'color'), 'rgb(74, 77, 120)', `${name}: .toon-stat-label uses the muted token`);
+    eq(await style('.toon-stat-label', 'color'), 'rgb(63, 90, 97)', `${name}: .toon-stat-label uses the muted token`);
     eq(await style('.toon-list', 'border-top-width'), '2px', `${name}: .toon-list draws its border`);
     eq(await page.$eval('#list-stack .toon-row', (e) => { const l = e.querySelector('.toon-row-lead')!.getBoundingClientRect(), b = e.querySelector('.toon-row-body')!.getBoundingClientRect(); return l.bottom <= b.top + 1 && Math.abs(l.left - b.left) < 1; }), true, `${name}: .toon-list-stack keeps the lead on its own line above the body`);
     eq(await style('.toon-row + .toon-row', 'border-top-style'), 'solid', `${name}: .toon-row draws its separator`);
@@ -139,7 +139,7 @@ try {
     }
     eq(await page.$eval('#list-icons .toon-row', (e) => { const a = e.querySelector('.toon-row-aside')!.getBoundingClientRect(), b = e.querySelector('.toon-row-body')!.getBoundingClientRect(), r = e.getBoundingClientRect(); return a.right <= r.right + 1 && (a.top >= b.bottom - 1 || a.left >= b.right - 1); }), true, `${name}: a row with an icon keeps its aside inside the row, under the body on a phone and beside it from sm`);
     eq(await style('.toon-table td', 'border-bottom-style'), 'solid', `${name}: .toon-table draws its rules`);
-    eq(await style('.toon-badge-mist', 'background-color'), 'rgb(185, 189, 224)', `${name}: .toon-badge-mist fill is mist`);
+    eq(await style('.toon-badge-mist', 'background-color'), 'rgb(180, 205, 210)', `${name}: .toon-badge-mist fill is mist`);
     const barBox = await page.evaluate(() => {
       const root = document.querySelector('.toon-bars:not(#dividers .toon-bars)')!;
       const plot = root.querySelector('.toon-bar-plot')!.getBoundingClientRect();
@@ -165,7 +165,7 @@ try {
     eq(new Set(labels).size, 1, `${name}: every column's labels start at the same height (${labels})`);
     eq(await page.$eval('#dividers [aria-current] .toon-bar-label b', (e) => getComputedStyle(e).paddingBottom), '8px', `${name}: the current-day label has 8px below it for its underline`);
     eq(barBox.targetInside, true, `${name}: the target line sits inside the plot`);
-    eq(await style('.toon-table-wrap', 'background-color'), 'rgb(236, 239, 243)', `${name}: .toon-table-wrap fill is paper`);
+    eq(await style('.toon-table-wrap', 'background-color'), 'rgb(233, 238, 238)', `${name}: .toon-table-wrap fill is paper`);
     // The second column and the header are the ones the base table right-aligns and keeps on one line.
     eq(await style('.toon-table-text td:nth-child(2)', 'text-align'), 'left', `${name}: .toon-table-text second column is left-aligned`);
     eq(await style('.toon-table-text td:nth-child(2)', 'white-space'), 'normal', `${name}: .toon-table-text second column wraps`);
@@ -202,7 +202,7 @@ try {
     eq(flow.cells.every((c) => c.left >= flow.strip.left - 1 && c.right <= flow.strip.right + 1), true, `${name}: strip cells stay inside the strip`);
     eq(flow.values.every((v) => v.over <= 0 && v.within), true, `${name}: every strip figure fits its cell (${flow.values.map((v) => v.over)})`);
     eq(await style('.toon-strip', 'border-top-width'), '2px', `${name}: .toon-strip draws its border`);
-    eq(await style('.toon-strip-cell', 'background-color'), 'rgb(236, 239, 243)', `${name}: a strip cell is paper`);
+    eq(await style('.toon-strip-cell', 'background-color'), 'rgb(233, 238, 238)', `${name}: a strip cell is paper`);
     eq(flow.steps, 3, `${name}: 3 steps`);
     eq(flow.stepsTag, 'OL', `${name}: steps are an ordered list`);
     eq(width >= 768 ? sameRow(flow.lis) : flow.lis.every((l, i) => Math.abs(l.left - flow.lis[0]!.left) < 1 && (i === 0 || l.top > flow.lis[i - 1]!.bottom)), true, `${name}: steps are ${width >= 768 ? 'a row' : 'stacked'}`);
@@ -219,19 +219,19 @@ try {
     eq(flow.numBorder, '2px', `${name}: the kicker chip has an ink border`);
     eq(flow.numFont.includes('IBM Plex Mono'), true, `${name}: the kicker chip is mono`);
     eq(flow.ruleW > 20 && flow.ruleToLink >= 0 && flow.ruleToLink < 24, true, `${name}: the kicker rule fills the row up to the link (rule ${Math.round(flow.ruleW)} px, ${Math.round(flow.ruleToLink)} px from the link)`);
-    eq(await style('#panel', 'background-color'), 'rgb(236, 239, 243)', `${name}: .toon-panel is paper`);
+    eq(await style('#panel', 'background-color'), 'rgb(233, 238, 238)', `${name}: .toon-panel is paper`);
     eq(await style('#panel', 'border-top-width'), '2px', `${name}: .toon-panel draws its border`);
     eq((await style('#panel', 'box-shadow')).includes('6px 6px'), true, `${name}: .toon-panel has a hard shadow`);
-    eq(await style('#panel .toon-kicker-rule', 'border-top-color'), 'rgb(10, 10, 31)', `${name}: a kicker rule inside a panel is ink`);
-    eq(await style('#flow .toon-kicker-rule', 'border-top-color'), 'rgb(236, 239, 243)', `${name}: a kicker rule on the ground is paper`);
+    eq(await style('#panel .toon-kicker-rule', 'border-top-color'), 'rgb(6, 26, 32)', `${name}: a kicker rule inside a panel is ink`);
+    eq(await style('#flow .toon-kicker-rule', 'border-top-color'), 'rgb(233, 238, 238)', `${name}: a kicker rule on the ground is paper`);
     // Bubble tails: the tail is the pseudo-element's border, drawn in ink on the side that points away from the bubble.
     const tail = (sel: string, prop: string) => page.$eval(sel, (el, p) => getComputedStyle(el, '::before').getPropertyValue(p), prop);
-    eq(await tail('#bubble-left', 'border-right-color'), 'rgb(10, 10, 31)', `${name}: .toon-bubble-left tail is ink and points left`);
+    eq(await tail('#bubble-left', 'border-right-color'), 'rgb(6, 26, 32)', `${name}: .toon-bubble-left tail is ink and points left`);
     eq(await tail('#bubble-left', 'left'), '-24px', `${name}: .toon-bubble-left tail sits on the left edge`);
     eq(await tail('#bubble-left', 'border-top-width'), '16px', `${name}: .toon-bubble-left tail is drawn sideways`);
-    eq(await tail('#bubble-up', 'border-bottom-color'), 'rgb(10, 10, 31)', `${name}: .toon-bubble-up tail is ink and points up`);
+    eq(await tail('#bubble-up', 'border-bottom-color'), 'rgb(6, 26, 32)', `${name}: .toon-bubble-up tail is ink and points up`);
     eq(await tail('#bubble-up', 'top'), '-24px', `${name}: .toon-bubble-up tail sits on the top edge`);
-    eq(await tail('.toon-bubble:not([class*="toon-bubble-"])', 'border-top-color'), 'rgb(10, 10, 31)', `${name}: the default bubble keeps its bottom tail`);
+    eq(await tail('.toon-bubble:not([class*="toon-bubble-"])', 'border-top-color'), 'rgb(6, 26, 32)', `${name}: the default bubble keeps its bottom tail`);
     const tilt = (sel: string) => page.$eval(sel, (el) => { const r = getComputedStyle(el).rotate; return r === 'none' ? 0 : parseFloat(r); });
     eq(await tilt('#tilt-l'), wide ? -2 : 0, `${name}: .toon-tilt-l turns ${wide ? '-2' : 'no'} degrees`);
     eq(await tilt('#tilt-r'), wide ? 2 : 0, `${name}: .toon-tilt-r turns ${wide ? '2' : 'no'} degrees`);
@@ -478,7 +478,7 @@ try {
     for (const v of res.violations) check(false, `a11y ${name}: ${v.id} (${v.nodes.length}): ${v.help}; first ${v.nodes[0].target.join(' ')}: ${v.nodes[0].any[0]?.message ?? ''}`);
     await p.keyboard.press('Tab'); // before any focus() call moves the starting point
     eq(await p.evaluate(() => document.activeElement?.className), 'toon-skip', `a11y ${name}: the skip link is the first tab stop`);
-    // The focus ring: every tabbable element shows an ink ring or an ink outline, so it keeps 3:1 on paper and the navy ground.
+    // The focus ring: every tabbable element shows an ink ring or an ink outline, so it keeps 3:1 on paper and the teal ground.
     const rings = await p.evaluate(async () => {
       const out: string[] = []; let n = 0;
       for (const el of [...document.querySelectorAll<HTMLElement>('a[href],button,summary')]) {
@@ -486,7 +486,7 @@ try {
         if (el.closest('dialog:not([open]),[inert]') || (el.closest('details:not([open])') && el.tagName !== 'SUMMARY')) continue;
         el.focus({ focusVisible: true } as FocusOptions); n++;
         const cs = getComputedStyle(el);
-        const ink = /rgb\(10, 10, 31\) 0px 0px 0px 2px/.test(cs.boxShadow) || cs.outlineColor === 'rgb(10, 10, 31)';
+        const ink = /rgb\(6, 26, 32\) 0px 0px 0px 2px/.test(cs.boxShadow) || cs.outlineColor === 'rgb(6, 26, 32)';
         if (!ink || cs.outlineStyle === 'none') out.push(`${el.tagName}.${String(el.className).slice(0, 30)} outline ${cs.outlineStyle} ${cs.outlineColor}, shadow ${cs.boxShadow.slice(0, 40)}`);
         el.blur();
       }
@@ -562,7 +562,7 @@ try {
     eq(`${bar.h}px`, bar.var, `${name}: --toon-tabbar-h equals the bar's height (${bar.h}px)`);
     eq(await p.$eval('.toon-tabbar', (e) => getComputedStyle(e).borderTopWidth), '3px', `${name}: the tab bar has a 3px top border`);
     await p.waitForTimeout(500); // the fill transitions
-    eq(await p.$eval('.toon-tab[aria-selected="true"]', (e) => getComputedStyle(e).backgroundColor), 'rgb(255, 148, 200)', `${name}: the selected tab is the accent`);
+    eq(await p.$eval('.toon-tab[aria-selected="true"]', (e) => getComputedStyle(e).backgroundColor), 'rgb(220, 169, 148)', `${name}: the selected tab is the accent`);
 
     // Disclosure: a click toggles aria-expanded and the panel; the native row opens with its summary.
     await p.goto(server.url.href, { waitUntil: 'networkidle' });
@@ -582,9 +582,9 @@ try {
     eq(width >= 640 ? Math.abs(ind.pn - ind.t) < 1 : Math.abs(ind.pn - ind.row - 16) < 1, true, `${name}: the panel ${width >= 640 ? 'lines up with the title' : 'is full width'} (${JSON.stringify(ind)})`);
     // The delta says its direction in text, and the marker and the fill differ by owner.
     eq(await q(() => [...document.querySelectorAll('#desk-card > p:first-child .toon-delta')].map((d) => d.textContent).join('|')), '▲ 4|▼ 32|· 0|▲ 1.5%', `${name}: deltas show a glyph and a signed number`);
-    eq(await q(() => `${getComputedStyle(document.querySelector('.toon-owner-a.toon-scale-mark')!).backgroundColor}|${getComputedStyle(document.querySelector('.toon-owner-b.toon-scale-mark')!).backgroundColor}`), 'rgb(10, 10, 31)|rgb(169, 149, 240)', `${name}: owner a is ink and owner b is violet`);
-    eq(await q(() => `${getComputedStyle(document.querySelector('#desk-card .toon-delta-up')!).color}|${getComputedStyle(document.querySelector('#desk-card .toon-delta-down')!).color}|${getComputedStyle(document.querySelector('#ground-deltas .toon-delta-up')!).color}|${getComputedStyle(document.querySelector('#ground-deltas .toon-delta-flat')!).color}`), 'rgb(179, 38, 27)|rgb(42, 87, 214)|rgb(255, 75, 62)|rgb(185, 189, 224)', `${name}: delta colours are red-text and blue-text on paper, red and mist on the ground`);
-    eq(await q(() => `${getComputedStyle(document.querySelector('#desk-card .toon-delta-invert')!).color}`), 'rgb(42, 87, 214)', `${name}: invert swaps up to blue`);
+    eq(await q(() => `${getComputedStyle(document.querySelector('.toon-owner-a.toon-scale-mark')!).backgroundColor}|${getComputedStyle(document.querySelector('.toon-owner-b.toon-scale-mark')!).backgroundColor}`), 'rgb(6, 26, 32)|rgb(169, 154, 208)', `${name}: owner a is ink and owner b is violet`);
+    eq(await q(() => `${getComputedStyle(document.querySelector('#desk-card .toon-delta-up')!).color}|${getComputedStyle(document.querySelector('#desk-card .toon-delta-down')!).color}|${getComputedStyle(document.querySelector('#ground-deltas .toon-delta-up')!).color}|${getComputedStyle(document.querySelector('#ground-deltas .toon-delta-flat')!).color}`), 'rgb(170, 82, 29)|rgb(43, 110, 176)|rgb(224, 131, 74)|rgb(180, 205, 210)', `${name}: delta colours are red-text and blue-text on paper, red and mist on the ground`);
+    eq(await q(() => `${getComputedStyle(document.querySelector('#desk-card .toon-delta-invert')!).color}`), 'rgb(43, 110, 176)', `${name}: invert swaps up to blue`);
     // The scale: the marker follows its value on the track, past dots are faint, and nothing widens the page.
     const sc = await q(() => { const t = document.querySelector('#desk-card .toon-scale')!.getBoundingClientRect(); const m = document.querySelector('#desk-card .toon-scale-mark')!.getBoundingClientRect(); return { at: (m.left + m.width / 2 - t.left) / t.width, w: m.width, past: getComputedStyle(document.querySelector('.toon-scale-past')!).opacity, trackH: t.height, over: document.documentElement.scrollWidth - innerWidth }; });
     eq(Math.abs(sc.at - 0.82) < 0.02 && sc.w === 16 && sc.past === '0.4' && sc.trackH === 6 && sc.over <= 0, true, `${name}: scale marker sits at 82% (${JSON.stringify(sc)})`);
@@ -606,7 +606,7 @@ try {
       const inkRing = getComputedStyle(document.querySelector('#glances-ink .toon-ring-red .toon-ring-arc')!).stroke;
       const paperRing = getComputedStyle(document.querySelector('#glances-paper .toon-ring-red .toon-ring-arc')!).stroke;
       return `${tiles.length}|${rings.length}|${rings.every((r) => Math.abs(r.width - r.height) < 1)}|${inside}|${ink.backgroundColor}|${ink.color}|${inkRing !== paperRing}|${document.querySelectorAll('#glance .toon-timeline-item').length}`;
-    }), '9|11|true|true|rgb(10, 10, 31)|rgb(236, 239, 243)|true|8', `${name}: 9 glance tiles, 11 square rings and 8 timeline events fit the page, and the ink tile swaps its colours`);
+    }), '9|11|true|true|rgb(6, 26, 32)|rgb(233, 238, 238)|true|8', `${name}: 9 glance tiles, 11 square rings and 8 timeline events fit the page, and the ink tile swaps its colours`);
     const tileVars = () => q(() => {
       const read = (sel: string) => { const c = getComputedStyle(document.querySelector(sel)!); return ['background-color', 'border-top-color', '--toon-on-fg', '--toon-on-muted', '--toon-on-track', '--toon-on-red', '--toon-on-blue', '--toon-on-violet', '--toon-on-ok'].map((k) => c.getPropertyValue(k).trim()).join('|'); };
       return [read('#glances-auto .toon-glance'), read('#glances-ink .toon-glance'), read('#glances-paper .toon-glance')];
@@ -702,7 +702,7 @@ try {
     await vp.evaluate(() => document.querySelector('#viewer3d')!.scrollIntoView({ block: 'center' }));
     await vp.click('#viewer3d [data-toon-viewer3d-go]');
     await vp.waitForFunction(() => (window as unknown as { __calls: string[] }).__calls.includes('start'), undefined, { timeout: 3000 });
-    eq(await vs(() => { const f = document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d')!; const hid = (a: string) => f.querySelector<HTMLElement>(a)!.hidden; const o = (window as unknown as { __opts: { fps: number; reducedMotion: boolean; model: string; floor: string } }).__opts; return `${hid('[data-toon-viewer3d-go]')}|${hid('[data-toon-viewer3d-pause]')}|${hid('[data-toon-viewer3d-reset]')}|${hid('.toon-viewer3d-canvas')}|${hid('.toon-viewer3d-still')}|${o.fps}|${o.reducedMotion}|${o.model}|${o.floor}`; }), 'true|false|false|false|true|30|false|/test-model.gltf|#1a2266', 'viewer3d: a start swaps the still for the canvas, shows Pause and Reset, and passes the fps, the model and the stage colour');
+    eq(await vs(() => { const f = document.querySelector<HTMLElement>('#viewer3d .toon-viewer3d')!; const hid = (a: string) => f.querySelector<HTMLElement>(a)!.hidden; const o = (window as unknown as { __opts: { fps: number; reducedMotion: boolean; model: string; floor: string } }).__opts; return `${hid('[data-toon-viewer3d-go]')}|${hid('[data-toon-viewer3d-pause]')}|${hid('[data-toon-viewer3d-reset]')}|${hid('.toon-viewer3d-canvas')}|${hid('.toon-viewer3d-still')}|${o.fps}|${o.reducedMotion}|${o.model}|${o.floor}`; }), 'true|false|false|false|true|30|false|/test-model.gltf|#12404c', 'viewer3d: a start swaps the still for the canvas, shows Pause and Reset, and passes the fps, the model and the stage colour');
     eq(await vs(() => document.activeElement === document.querySelector('#viewer3d [data-toon-viewer3d-pause]')), true, 'viewer3d: focus moves to Pause when Explore hides');
     await vp.click('#viewer3d [data-toon-viewer3d-pause]');
     eq(await vs(() => { const b = document.querySelector<HTMLElement>('#viewer3d [data-toon-viewer3d-pause]')!; return `${b.getAttribute('aria-pressed')}|${b.textContent}|${(window as unknown as { __calls: string[] }).__calls.at(-1)}`; }), 'true|Pause|stop', 'viewer3d: Pause stops the scene, keeps its label and sets aria-pressed');

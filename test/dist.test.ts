@@ -22,8 +22,8 @@ test('every font the CSS names ships in dist/fonts', async () => {
 });
 
 test('tokens.css and theme.css carry the colours', async () => {
-  expect(await read('tokens.css')).toContain('--toon-color-blue: #5f8dff;');
-  expect(await read('theme.css')).toContain('--color-toon-blue: #5f8dff;');
+  expect(await read('tokens.css')).toContain('--toon-color-blue: #6fa6dc;');
+  expect(await read('theme.css')).toContain('--color-toon-blue: #6fa6dc;');
 });
 
 test('the component CSS defines every palette variable the brief reads, as a hex value', async () => {

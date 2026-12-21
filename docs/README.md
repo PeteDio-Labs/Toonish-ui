@@ -23,6 +23,7 @@ A test (`test/docs.test.ts`) fails when `dist/toonish.css` defines a `toon-*` cl
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-21 | The palette is deep teal and copper: ground #0a2a33, copper `red`, clay-rose `yellow`, steel `blue` and a quieter `violet`. Token names stay. | Pedro asked for more mature colours and picked B from four proposals checked for WCAG 2.2 AA. A patch bump keeps every consumer's classes working. |
 | 2026-11-18 | The top of a status view is an app bar, a slim ink verdict strip and one list of status rows, each with one button style. | Pedro picked the app bar and the ink strip from three header options, and the one-list hybrid over a queue. Mixed button styles in one list read as a mistake. |
 | 2026-11-18 | Four strip palettes, ink, paper, violet and blue, are tokens. Ink is the verdict strip's choice. | Pedro liked all four and picked ink because it draws the eye. A role name lets a page switch with one line. |
 | 2026-11-03 | Comic-book look: blue, red, yellow and violet on navy, with Bangers lettering. | The first cyan-and-orange set was rejected. The cream, red and yellow set looked like a default theme. |

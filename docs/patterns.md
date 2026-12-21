@@ -32,7 +32,7 @@ A dashboard view answers one question, and its first phone screen holds the answ
 2. **The evidence.** Each group starts with `kicker('01', ..., { heading: 3 })`. Use `statusTile()` in `toon-tiles` or `strip()` for figures, `list()` of `disclosure()` rows for items that open, `switchRow()` for a service on two sides, and `bars()` with `barsKey()` and `chartTable()` for a trend.
 3. **What was read.** `readout()` last: counts, the age of the read and the source. "0 findings after reading 4,120 packages" and "0 findings because nothing was read" must not look alike.
 
-- Put charts and tiles on paper. Their ink and `-text` accents fail on the navy ground.
+- Put charts and tiles on paper. Their ink and `-text` accents fail on the teal ground.
 - Use `toon-empty` when there is nothing to show. A value you cannot read is an unknown state or an alert, never a zero that looks like a yes.
 - Do not rank text by dimming it. Text on the ground is `paper`, at 15 px or more. Rank it by position and size.
 

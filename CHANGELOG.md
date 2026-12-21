@@ -5,6 +5,17 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.10] - 2026-12-21
+
+### Changed
+
+- The palette is deep teal and copper. `ground` is `#0a2a33`, `red` is copper `#e0834a`, `yellow` is clay rose `#dca994`, `blue` is `#6fa6dc`, `violet` is `#a99ad0` and `green` is `#86c49b`. Paper, ink, mist, muted, rule and every `-text` token moved with them. Token names, classes and helpers are unchanged.
+- The scene floor and grid tokens follow the teal ground.
+
+### Notes
+
+- Pedro picked this palette (B) from four proposals and set the bump as a patch. Contrast holds: ink on every fill is 6.4:1 or better and each `-text` token is 4.5:1 or better on paper. The paper-on-ground floor in `test/tokens.test.ts` moved from 15.4:1 to 12.8:1, because paper on teal is 12.9:1.
+
 ## [0.8.9] - 2026-12-20
 
 ### Added
