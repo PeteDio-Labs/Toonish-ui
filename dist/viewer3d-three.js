@@ -45,7 +45,35 @@ var threeEngine = {
     controls.minDistance = radius * 0.6;
     controls.maxDistance = radius * 4;
     controls.maxPolarAngle = Math.PI * 0.49;
+    const corners = [0, 1].flatMap((x) => [0, 1].flatMap((y) => [0, 1].map((z) => new THREE.Vector3(x ? box.max.x : box.min.x, y ? box.max.y : box.min.y, z ? box.max.z : box.min.z))));
+    const fitHome = () => {
+      const dir = home.pos.clone().sub(home.target).normalize();
+      const probe = camera.clone();
+      const inside = (t) => {
+        probe.position.copy(home.target).addScaledVector(dir, t);
+        probe.lookAt(home.target);
+        probe.updateMatrixWorld(true);
+        probe.updateProjectionMatrix();
+        return corners.every((c) => {
+          const p = c.clone().project(probe);
+          return Math.abs(p.x) <= 0.9 && Math.abs(p.y) <= 0.9 && p.z < 1;
+        });
+      };
+      let lo = radius * 0.3;
+      let hi = radius * 4;
+      if (!inside(hi))
+        return;
+      for (let i = 0;i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (inside(mid))
+          hi = mid;
+        else
+          lo = mid;
+      }
+      home.pos.copy(home.target).addScaledVector(dir, hi);
+    };
     const reset = () => {
+      fitHome();
       camera.position.copy(home.pos);
       controls.target.copy(home.target);
       controls.update();
