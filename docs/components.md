@@ -498,6 +498,7 @@ An element with `data-toon-toggle` is a group of buttons where one is pressed at
 - **Touch.** The canvas sets `touch-action: pan-y`, so a vertical swipe scrolls the page and a horizontal drag turns the model. Every button is 44 px tall.
 - **Keyboard.** The canvas takes focus. The arrow keys turn the model, plus and minus zoom and 0 resets it. A key with Ctrl, Cmd or Alt held stays the browser's, so page zoom works. The three.js engine does not zoom on the wheel, so a wheel over the canvas still scrolls the page.
 - **Focus.** When the reader presses Explore, focus moves to Pause when the view starts and back to Explore when it fails. An automatic start (`visible`) never moves focus.
+- **Home view.** The three.js engine opens with the whole model inside the frame at the frame's own shape, and Reset view does the same, so a tall model in a wide frame is not small.
 - **Engine.** The kit holds no 3D code. Call `registerViewer3d(() => import('toonish-ui/viewer3d-three').then((m) => m.threeEngine))` on the page, with `three` installed. An engine is `{ mount({ canvas, model, fps, reducedMotion, colours }) }` returning `{ start, stop, reset, dispose }`. `colours` carry `scene.floor`, `scene.grid` and the accent and state hues, so a theme change reaches the model.
 - Keep a public model free of private data. The kit cannot check what a model holds.
 

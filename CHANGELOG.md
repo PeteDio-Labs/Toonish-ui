@@ -5,6 +5,12 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.11] - 2026-12-21
+
+### Fixed
+
+- The three.js viewer opens with the whole model inside the frame at the frame's own shape, and Reset view does the same. A tall model in a wide frame no longer opens small.
+
 ## [0.8.10] - 2026-12-21
 
 ### Changed
