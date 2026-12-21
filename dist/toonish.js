@@ -267,13 +267,13 @@
           fps: Number(fig.dataset.fps) || 30,
           reducedMotion: reduced(),
           colours: {
-            floor: css.getPropertyValue("--toon-scene-floor").trim() || "#1a2266",
-            grid: css.getPropertyValue("--toon-scene-grid").trim() || "#2e3a8c",
-            blue: c("blue", "#5f8dff"),
-            red: c("red", "#ff4b3e"),
-            yellow: c("yellow", "#ff94c8"),
-            violet: c("violet", "#a995f0"),
-            green: c("green", "#4ccf8f")
+            floor: css.getPropertyValue("--toon-scene-floor").trim() || "#12404c",
+            grid: css.getPropertyValue("--toon-scene-grid").trim() || "#1f5866",
+            blue: c("blue", "#6fa6dc"),
+            red: c("red", "#e0834a"),
+            yellow: c("yellow", "#dca994"),
+            violet: c("violet", "#a99ad0"),
+            green: c("green", "#86c49b")
           }
         });
         handle = h;

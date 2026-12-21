@@ -281,13 +281,13 @@ function initViewer3d(fig) {
         fps: Number(fig.dataset.fps) || 30,
         reducedMotion: reduced(),
         colours: {
-          floor: css.getPropertyValue("--toon-scene-floor").trim() || "#1a2266",
-          grid: css.getPropertyValue("--toon-scene-grid").trim() || "#2e3a8c",
-          blue: c("blue", "#5f8dff"),
-          red: c("red", "#ff4b3e"),
-          yellow: c("yellow", "#ff94c8"),
-          violet: c("violet", "#a995f0"),
-          green: c("green", "#4ccf8f")
+          floor: css.getPropertyValue("--toon-scene-floor").trim() || "#12404c",
+          grid: css.getPropertyValue("--toon-scene-grid").trim() || "#1f5866",
+          blue: c("blue", "#6fa6dc"),
+          red: c("red", "#e0834a"),
+          yellow: c("yellow", "#dca994"),
+          violet: c("violet", "#a99ad0"),
+          green: c("green", "#86c49b")
         }
       });
       handle = h;
@@ -630,8 +630,8 @@ function initToonish(root = document) {
 // src/markup.ts
 var ENT = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 var esc = (s) => s.replace(/[&<>"']/g, (c) => ENT[c]);
-var HEX = { blue: "#5f8dff", red: "#ff4b3e", yellow: "#ff94c8", violet: "#a995f0" };
-var HEX_TEXT = { blue: "#2a57d6", red: "#b3261b", yellow: "#b3236f", violet: "#6b4fd6" };
+var HEX = { blue: "#6fa6dc", red: "#e0834a", yellow: "#dca994", violet: "#a99ad0" };
+var HEX_TEXT = { blue: "#2b6eb0", red: "#aa521d", yellow: "#a45538", violet: "#755db4" };
 var PAIR = { blue: "yellow", red: "yellow", yellow: "blue", violet: "red" };
 var BADGE = { blue: "toon-badge-blue", red: "", yellow: "toon-badge-yellow", violet: "toon-badge-violet" };
 var accentOf = (accent) => {
@@ -647,9 +647,9 @@ var burst = (accent, cls = "") => {
     const a = i / 24 * Math.PI * 2;
     pts.push(`${(60 + r * Math.cos(a)).toFixed(1)},${(60 + r * Math.sin(a)).toFixed(1)}`);
   }
-  return `<svg class="toon-burst ${esc(cls)}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><polygon points="${pts.join(" ")}" fill="${HEX[accent]}" stroke="#0a0a1f" stroke-width="5" stroke-linejoin="round"/></svg>`;
+  return `<svg class="toon-burst ${esc(cls)}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><polygon points="${pts.join(" ")}" fill="${HEX[accent]}" stroke="#061a20" stroke-width="5" stroke-linejoin="round"/></svg>`;
 };
-var speedLines = (cls = "") => `<svg class="toon-speed ${esc(cls)}" viewBox="0 0 200 120" aria-hidden="true" focusable="false" preserveAspectRatio="none"><g stroke="#ff94c8" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke">${[8, 26, 44, 62, 80, 98, 116].map((y, i) => `<line class="toon-speed-line" style="--i:${i}" x1="4" y1="${y}" x2="${120 + i % 3 * 30}" y2="${y}" pathLength="100" vector-effect="non-scaling-stroke"/>`).join("")}</g></svg>`;
+var speedLines = (cls = "") => `<svg class="toon-speed ${esc(cls)}" viewBox="0 0 200 120" aria-hidden="true" focusable="false" preserveAspectRatio="none"><g stroke="#dca994" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke">${[8, 26, 44, 62, 80, 98, 116].map((y, i) => `<line class="toon-speed-line" style="--i:${i}" x1="4" y1="${y}" x2="${120 + i % 3 * 30}" y2="${y}" pathLength="100" vector-effect="non-scaling-stroke"/>`).join("")}</g></svg>`;
 var letters = (text, accent = "blue", opts = {}) => {
   accentOf(accent);
   return `<span class="toon-type${opts.live ? " toon-type-comic" : ""}${opts.flat ? " toon-type-flat" : ""} ${esc(opts.cls ?? "")}" style="--toon-fill:${(opts.onPaper ? HEX_TEXT : HEX)[accent]}; --toon-shade:${HEX[PAIR[accent]]}${opts.size !== undefined ? `; font-size:${Number(opts.size)}px` : ""}">${text.split(" ").map((word) => `<span class="toon-word">${[...word].map((c) => `<span>${esc(c)}</span>`).join("")}</span>`).join(" ")}</span>`;
@@ -774,7 +774,7 @@ var button = (o) => {
   }
   return `<button type="${o.type ?? "button"}" class="${cls}"${extra}>${inner}</button>`;
 };
-var TONE_HEX = { ...HEX, paper: "#eceff3", mist: "#b9bde0" };
+var TONE_HEX = { ...HEX, paper: "#e9eeee", mist: "#b4cdd2" };
 var SEG_CLASS = { blue: "", red: "toon-bar-seg-red", yellow: "toon-bar-seg-yellow", violet: "toon-bar-seg-violet", paper: "toon-bar-seg-paper", mist: "toon-bar-seg-mist", hatch: "toon-bar-seg-hatch" };
 var bars = (o) => {
   if (!o.label.trim())
@@ -861,7 +861,7 @@ var deck = (cards, o) => {
   const controls = `<div class="toon-deck-controls"><button type="button" class="toon-btn toon-btn-paper toon-deck-btn" data-toon-deck-prev>${CHEVRON("M10 3 5 8l5 5")}${esc(prev)}</button><span class="toon-deck-count" role="status" aria-live="polite" aria-atomic="true">1 / ${cards.length}</span><button type="button" class="toon-btn toon-btn-yellow toon-deck-btn" data-toon-deck-next>${esc(next)}${CHEVRON("m6 3 5 5-5 5")}</button></div>`;
   return `<div class="toon-deck${o.cls ? " " + esc(o.cls) : ""}" data-toon-deck="${o.always ? "always" : "phone"}" style="--toon-cols:${cols}"><div class="toon-deck-pile" role="group" aria-roledescription="carousel" aria-label="${esc(o.label)}">${items}</div>${controls}</div>`;
 };
-var BACKDROPS = { slate: { a: "#6d7281", b: "#383c49", dot: 0.22 }, paper: { a: "#f6f8fa", b: "#d3d8e0", dot: 0.4 } };
+var BACKDROPS = { slate: { a: "#6d7281", b: "#383c49", dot: 0.22 }, paper: { a: "#f6f8fa", b: "#d0d9da", dot: 0.4 } };
 var portrait = (o) => {
   if (!o.alt.trim())
     throw new Error("portrait: alt text is required");
@@ -895,7 +895,7 @@ var pager = (o) => {
   };
   return `<nav class="toon-pager${o.cls ? " " + esc(o.cls) : ""}" aria-label="${esc(o.label)}">${o.prev ? link(o.prev, "prev") : ""}${o.next ? link(o.next, "next") : ""}</nav>`;
 };
-var INK = "#0a0a1f";
+var INK = "#061a20";
 var num = (n) => String(Number(n.toFixed(2)) + 0);
 var bound = (who, what, v, lo, hi, clamp) => {
   if (typeof v !== "number" || !Number.isFinite(v))
@@ -1041,7 +1041,7 @@ var spark = (values, o) => {
   const [lx, ly] = pts.at(-1);
   const last = `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3" fill="${HEX[accent]}" stroke="${INK}" stroke-width="1.5"/>`;
   const ty = o.target === undefined ? undefined : y(bound("spark", "target", o.target, min, max, o.clamp)).toFixed(1);
-  const base = ty === undefined ? "" : `<line class="toon-spark-target" x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="#4a4d78" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const base = ty === undefined ? "" : `<line class="toon-spark-target" x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="#3f5a61" stroke-width="1" stroke-dasharray="3 3"/>`;
   const label = `${o.label}. Trend from ${num(vs[0])} to ${num(vs.at(-1))} over ${vs.length} readings`;
   return `<svg class="toon-spark toon-spark-${size}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}" focusable="false">${base}${line}${dots}${last}</svg>`;
 };

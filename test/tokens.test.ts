@@ -25,9 +25,9 @@ test('ink on every fill meets the 5.1:1 the README promises', () => {
   expect(checked).toHaveLength(6);
 });
 
-test('paper on the ground meets 15.4:1', () => {
+test('paper on the ground meets 12.8:1', () => {
   const c = group('color');
-  expect(contrast(c.paper!, c.ground!)).toBeGreaterThanOrEqual(15.4);
+  expect(contrast(c.paper!, c.ground!)).toBeGreaterThanOrEqual(12.8);
 });
 
 test('the secondary-text colours meet 4.5:1 on their surfaces', () => {

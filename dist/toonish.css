@@ -45,22 +45,22 @@
     --leading-normal: 1.5;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    --color-toon-ground: #0c1240;
-    --color-toon-ink: #0a0a1f;
-    --color-toon-paper: #eceff3;
-    --color-toon-blue: #5f8dff;
-    --color-toon-red: #ff4b3e;
-    --color-toon-yellow: #ff94c8;
-    --color-toon-violet: #a995f0;
-    --color-toon-blue-text: #2a57d6;
-    --color-toon-red-text: #b3261b;
-    --color-toon-violet-text: #6b4fd6;
-    --color-toon-yellow-text: #b3236f;
-    --color-toon-green: #4ccf8f;
-    --color-toon-green-text: #0f6e42;
-    --color-toon-muted: #4a4d78;
-    --color-toon-mist: #b9bde0;
-    --color-toon-rule: #d3d8e0;
+    --color-toon-ground: #0a2a33;
+    --color-toon-ink: #061a20;
+    --color-toon-paper: #e9eeee;
+    --color-toon-blue: #6fa6dc;
+    --color-toon-red: #e0834a;
+    --color-toon-yellow: #dca994;
+    --color-toon-violet: #a99ad0;
+    --color-toon-blue-text: #2b6eb0;
+    --color-toon-red-text: #aa521d;
+    --color-toon-violet-text: #755db4;
+    --color-toon-yellow-text: #a45538;
+    --color-toon-green: #86c49b;
+    --color-toon-green-text: #3a774f;
+    --color-toon-muted: #3f5a61;
+    --color-toon-mist: #b4cdd2;
+    --color-toon-rule: #d0d9da;
     --font-display: "IBM Plex Sans", system-ui, sans-serif;
     --font-comic: Bangers, "Arial Black", Impact, sans-serif;
     --font-body: "IBM Plex Sans", system-ui, sans-serif;
@@ -85,34 +85,34 @@
     --radius-toon: 10px;
     --ease-bounce: cubic-bezier(0.34,1.8,0.5,1);
     --toon-border-toon: 2px;
-    --toon-palette-ink-fill: #0a0a1f;
-    --toon-palette-ink-text: #eceff3;
-    --toon-palette-ink-state: #ff4b3e;
-    --toon-palette-ink-edge: #b9bde0;
-    --toon-palette-ink-shadow: #5f8dff;
-    --toon-palette-ink-accent: #ff4b3e;
-    --toon-palette-paper-fill: #eceff3;
-    --toon-palette-paper-text: #0a0a1f;
-    --toon-palette-paper-state: #b3261b;
-    --toon-palette-paper-edge: #0a0a1f;
-    --toon-palette-paper-shadow: #5f8dff;
-    --toon-palette-paper-accent: #ff4b3e;
-    --toon-palette-violet-fill: #a995f0;
-    --toon-palette-violet-text: #0a0a1f;
-    --toon-palette-violet-state: #0a0a1f;
-    --toon-palette-violet-edge: #0a0a1f;
-    --toon-palette-violet-shadow: #5f8dff;
-    --toon-palette-violet-accent: #eceff3;
-    --toon-palette-blue-fill: #5f8dff;
-    --toon-palette-blue-text: #0a0a1f;
-    --toon-palette-blue-state: #0a0a1f;
-    --toon-palette-blue-edge: #0a0a1f;
-    --toon-palette-blue-shadow: #a995f0;
-    --toon-palette-blue-accent: #eceff3;
+    --toon-palette-ink-fill: #061a20;
+    --toon-palette-ink-text: #e9eeee;
+    --toon-palette-ink-state: #e0834a;
+    --toon-palette-ink-edge: #b4cdd2;
+    --toon-palette-ink-shadow: #6fa6dc;
+    --toon-palette-ink-accent: #e0834a;
+    --toon-palette-paper-fill: #e9eeee;
+    --toon-palette-paper-text: #061a20;
+    --toon-palette-paper-state: #aa521d;
+    --toon-palette-paper-edge: #061a20;
+    --toon-palette-paper-shadow: #6fa6dc;
+    --toon-palette-paper-accent: #e0834a;
+    --toon-palette-violet-fill: #a99ad0;
+    --toon-palette-violet-text: #061a20;
+    --toon-palette-violet-state: #061a20;
+    --toon-palette-violet-edge: #061a20;
+    --toon-palette-violet-shadow: #6fa6dc;
+    --toon-palette-violet-accent: #e9eeee;
+    --toon-palette-blue-fill: #6fa6dc;
+    --toon-palette-blue-text: #061a20;
+    --toon-palette-blue-state: #061a20;
+    --toon-palette-blue-edge: #061a20;
+    --toon-palette-blue-shadow: #a99ad0;
+    --toon-palette-blue-accent: #e9eeee;
     --toon-duration-fast: 200ms;
     --toon-duration-normal: 300ms;
     --toon-duration-slow: 500ms;
-    --toon-scene-floor: #1a2266;
+    --toon-scene-floor: #12404c;
   }
 }
 @layer theme;
@@ -193,7 +193,7 @@
     .toon-btn:hover {
       --tw-translate-y: calc(var(--spacing) * -0.5);
       translate: var(--tw-translate-x) var(--tw-translate-y);
-      --tw-shadow: 6px 7px 0 var(--tw-shadow-color, var(--toon-shadow, #ff4b3e));
+      --tw-shadow: 6px 7px 0 var(--tw-shadow-color, var(--toon-shadow, #e0834a));
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
       animation: toon-squash .6s cubic-bezier(.34,1.8,.5,1);
     }
@@ -202,7 +202,7 @@
     --tw-translate-x: var(--spacing);
     --tw-translate-y: var(--spacing);
     translate: var(--tw-translate-x) var(--tw-translate-y);
-    --tw-shadow: 0 0 0 var(--tw-shadow-color, var(--toon-shadow, #ff4b3e));
+    --tw-shadow: 0 0 0 var(--tw-shadow-color, var(--toon-shadow, #e0834a));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     animation: toon-press .18s ease-out forwards;
   }
@@ -656,7 +656,7 @@
     border-color: var(--color-toon-ink);
     background-color: var(--color-toon-paper);
     color: var(--color-toon-ink);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #ff94c8);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #dca994);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .toon-row {
@@ -800,7 +800,7 @@
     padding-inline: var(--spacing-s2);
     padding-block: var(--spacing-s1);
     color: var(--color-toon-ink);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #ff94c8);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #dca994);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .toon-table {
@@ -1013,7 +1013,7 @@
     border-color: var(--color-toon-ink);
     background-color: var(--color-toon-paper);
     padding: var(--spacing-s1);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #ff94c8);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #dca994);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     @media (width >= 40rem) {
       gap: var(--spacing-s2);
@@ -1096,12 +1096,12 @@
     padding-inline: var(--spacing-s6);
     padding-block: var(--spacing-s5);
     color: var(--color-toon-ink);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #ff4b3e);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #e0834a);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .toon-callout-yellow {
     background-color: var(--color-toon-yellow);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #5f8dff);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #6fa6dc);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .toon-footer {
@@ -1167,7 +1167,7 @@
     border-width: var(--toon-border-toon);
     border-color: var(--color-toon-ink);
     background-color: var(--color-toon-paper);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #ff4b3e);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #e0834a);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     max-height: 86vh;
     max-height: 86dvh;
@@ -1233,7 +1233,7 @@
     border-width: var(--toon-border-toon);
     border-color: var(--color-toon-ink);
     background-color: var(--color-toon-paper);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #5f8dff);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #6fa6dc);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .toon-frame > img, .toon-frame > svg {
@@ -1250,7 +1250,7 @@
     border-width: var(--toon-border-toon);
     border-color: var(--color-toon-ink);
     background-color: var(--color-toon-ink);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #5f8dff);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #6fa6dc);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .toon-portrait-bg {
@@ -1278,7 +1278,7 @@
     border-width: var(--toon-border-toon);
     border-color: var(--color-toon-ink);
     background-color: var(--color-toon-paper);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #ff94c8);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #dca994);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .toon-shot-panel img {
@@ -1362,7 +1362,7 @@
     padding-inline: var(--spacing-s5);
     padding-block: var(--spacing-s4);
     color: var(--color-toon-ink);
-    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #5f8dff);
+    --tw-shadow: 4px 4px 0 var(--tw-shadow-color, #6fa6dc);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .toon-bubble::before, .toon-bubble::after {
@@ -2047,7 +2047,7 @@
     color: var(--toon-d-up);
   }
   .toon-scale {
-    --toon-rule-line: color-mix(in srgb, #d3d8e0, #0a0a1f 15%);
+    --toon-rule-line: color-mix(in srgb, #d0d9da, #061a20 15%);
     @supports (color: color-mix(in lab, red, red)) {
       --toon-rule-line: color-mix(in srgb, var(--color-toon-rule), var(--color-toon-ink) 15%);
     }
@@ -2335,15 +2335,15 @@
   }
   .toon-disclosure {
     --toon-disclosure-lead: 5rem;
-    --toon-t-red: color-mix(in srgb, #b3261b 75%, #0a0a1f);
+    --toon-t-red: color-mix(in srgb, #aa521d 75%, #061a20);
     @supports (color: color-mix(in lab, red, red)) {
       --toon-t-red: color-mix(in srgb, var(--color-toon-red-text) 75%, var(--color-toon-ink));
     }
-    --toon-t-blue: color-mix(in srgb, #2a57d6 75%, #0a0a1f);
+    --toon-t-blue: color-mix(in srgb, #2b6eb0 75%, #061a20);
     @supports (color: color-mix(in lab, red, red)) {
       --toon-t-blue: color-mix(in srgb, var(--color-toon-blue-text) 75%, var(--color-toon-ink));
     }
-    --toon-t-violet: color-mix(in srgb, #6b4fd6 75%, #0a0a1f);
+    --toon-t-violet: color-mix(in srgb, #755db4 75%, #061a20);
     @supports (color: color-mix(in lab, red, red)) {
       --toon-t-violet: color-mix(in srgb, var(--color-toon-violet-text) 75%, var(--color-toon-ink));
     }
@@ -2360,14 +2360,14 @@
     border-bottom-right-radius: calc(var(--radius-toon) - 2px);
   }
   .toon-disclosure:has([aria-expanded="true"], details[open]) {
-    background: color-mix(in srgb, #d3d8e0 60%, transparent);
+    background: color-mix(in srgb, #d0d9da 60%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background: color-mix(in srgb, var(--color-toon-rule) 60%, transparent);
     }
   }
   @media (hover: hover) {
     .toon-disclosure:hover {
-      background: color-mix(in srgb, #d3d8e0 60%, transparent);
+      background: color-mix(in srgb, #d0d9da 60%, transparent);
       @supports (color: color-mix(in lab, red, red)) {
         background: color-mix(in srgb, var(--color-toon-rule) 60%, transparent);
       }
@@ -2591,7 +2591,7 @@
     border: var(--toon-border-toon) solid var(--color-toon-ink);
     border-radius: var(--radius-toon);
     font-size: var(--text-subhead);
-    background: color-mix(in srgb, #ff94c8 20%, white);
+    background: color-mix(in srgb, #dca994 20%, white);
     @supports (color: color-mix(in lab, red, red)) {
       background: color-mix(in srgb, var(--color-toon-yellow) 20%, white);
     }
@@ -4219,28 +4219,28 @@
   top: 0.5rem;
   z-index: 100;
   transform: translateY(-200%);
-  border: 2px solid #0a0a1f;
+  border: 2px solid #061a20;
   border-radius: 9999px;
-  background: #ff94c8;
+  background: #dca994;
   padding: 0.75rem 1.25rem;
   font-weight: 700;
-  color: #0a0a1f;
+  color: #061a20;
   text-decoration: none;
 }
 .toon-skip:focus {
   transform: none;
 }
 .toon-btn:focus-visible {
-  box-shadow: 0 0 0 2px #0a0a1f, 4px 4px 0 var(--toon-shadow);
+  box-shadow: 0 0 0 2px #061a20, 4px 4px 0 var(--toon-shadow);
 }
 .toon-pager-link:focus-visible {
-  box-shadow: 0 0 0 2px #0a0a1f, 4px 4px 0 var(--toon-shadow);
+  box-shadow: 0 0 0 2px #061a20, 4px 4px 0 var(--toon-shadow);
 }
 .toon-modal-x:focus-visible {
   box-shadow: none;
 }
 .toon-tab[aria-selected="true"]:focus-visible {
-  box-shadow: 0 0 0 2px #0a0a1f, 2px 2px 0 var(--color-toon-blue);
+  box-shadow: 0 0 0 2px #061a20, 2px 2px 0 var(--color-toon-blue);
 }
 .toon-seg-btn:focus-visible {
   outline: 3px solid var(--color-toon-ink);
@@ -4409,7 +4409,7 @@ html[data-motion="off"] {
     font-family: var(--font-mono);
   }
   .toon-diagram-zone rect:first-child {
-    fill: color-mix(in srgb, #4a4d78 12%, #eceff3);
+    fill: color-mix(in srgb, #3f5a61 12%, #e9eeee);
     @supports (color: color-mix(in lab, red, red)) {
       fill: color-mix(in srgb, var(--color-toon-muted) 12%, var(--color-toon-paper));
     }
@@ -4418,7 +4418,7 @@ html[data-motion="off"] {
     stroke-dasharray: 8 6;
   }
   .toon-diagram-zone-trusted rect:first-child {
-    fill: color-mix(in srgb, #5f8dff 18%, #eceff3);
+    fill: color-mix(in srgb, #6fa6dc 18%, #e9eeee);
     @supports (color: color-mix(in lab, red, red)) {
       fill: color-mix(in srgb, var(--color-toon-blue) 18%, var(--color-toon-paper));
     }
@@ -4602,7 +4602,7 @@ html[data-motion="off"] {
     --toon-shadow: var(--color-toon-blue);
     --toon-on-fg: var(--color-toon-ink);
     --toon-on-muted: var(--color-toon-muted);
-    --toon-on-track: color-mix(in srgb, #4a4d78 70%, #eceff3);
+    --toon-on-track: color-mix(in srgb, #3f5a61 70%, #e9eeee);
     @supports (color: color-mix(in lab, red, red)) {
       --toon-on-track: color-mix(in srgb, var(--color-toon-muted) 70%, var(--color-toon-paper));
     }
@@ -4638,7 +4638,7 @@ html[data-motion="off"] {
   .toon-glance-ink {
     --toon-on-fg: var(--color-toon-paper);
     --toon-on-muted: var(--color-toon-mist);
-    --toon-on-track: color-mix(in srgb, #b9bde0 55%, #0a0a1f);
+    --toon-on-track: color-mix(in srgb, #b4cdd2 55%, #061a20);
     @supports (color: color-mix(in lab, red, red)) {
       --toon-on-track: color-mix(in srgb, var(--color-toon-mist) 55%, var(--color-toon-ink));
     }
@@ -4653,7 +4653,7 @@ html[data-motion="off"] {
     .toon-glance-auto {
       --toon-on-fg: var(--color-toon-paper);
       --toon-on-muted: var(--color-toon-mist);
-      --toon-on-track: color-mix(in srgb, #b9bde0 55%, #0a0a1f);
+      --toon-on-track: color-mix(in srgb, #b4cdd2 55%, #061a20);
       @supports (color: color-mix(in lab, red, red)) {
         --toon-on-track: color-mix(in srgb, var(--color-toon-mist) 55%, var(--color-toon-ink));
       }
@@ -4739,7 +4739,7 @@ html[data-motion="off"] {
   }
   .toon-ring-track {
     fill: none;
-    stroke: var(--toon-on-track, color-mix(in srgb, #4a4d78 70%, #eceff3));
+    stroke: var(--toon-on-track, color-mix(in srgb, #3f5a61 70%, #e9eeee));
     @supports (color: color-mix(in lab, red, red)) {
       stroke: var(--toon-on-track, color-mix(in srgb, var(--color-toon-muted) 70%, var(--color-toon-paper)));
     }

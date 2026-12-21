@@ -5,9 +5,9 @@ export type Accent = 'blue' | 'red' | 'yellow' | 'violet';
 const ENT: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => ENT[c]!);
 
-export const HEX: Record<Accent, string> = { blue: '#5f8dff', red: '#ff4b3e', yellow: '#ff94c8', violet: '#a995f0' };
+export const HEX: Record<Accent, string> = { blue: '#6fa6dc', red: '#e0834a', yellow: '#dca994', violet: '#a99ad0' };
 /** The accent at a depth that reads on paper: 3:1 or better for large text. The fills in HEX are 1.4 to 2.7:1 on paper. */
-export const HEX_TEXT: Record<Accent, string> = { blue: '#2a57d6', red: '#b3261b', yellow: '#b3236f', violet: '#6b4fd6' };
+export const HEX_TEXT: Record<Accent, string> = { blue: '#2b6eb0', red: '#aa521d', yellow: '#a45538', violet: '#755db4' };
 /** Shadow paired with each accent: never a complementary clash, never the fill's own colour. */
 export const PAIR: Record<Accent, Accent> = { blue: 'yellow', red: 'yellow', yellow: 'blue', violet: 'red' };
 /** The badge class for an accent. Red is the base badge and has no modifier. */
@@ -27,12 +27,12 @@ export const burst = (accent: Accent, cls = ''): string => {
     const a = (i / 24) * Math.PI * 2;
     pts.push(`${(60 + r * Math.cos(a)).toFixed(1)},${(60 + r * Math.sin(a)).toFixed(1)}`);
   }
-  return `<svg class="toon-burst ${esc(cls)}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><polygon points="${pts.join(' ')}" fill="${HEX[accent]}" stroke="#0a0a1f" stroke-width="5" stroke-linejoin="round"/></svg>`;
+  return `<svg class="toon-burst ${esc(cls)}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><polygon points="${pts.join(' ')}" fill="${HEX[accent]}" stroke="#061a20" stroke-width="5" stroke-linejoin="round"/></svg>`;
 };
 
 /** Speed lines: a fan of yellow strokes behind a panel. Ink would vanish on the navy ground. */
 export const speedLines = (cls = ''): string =>
-  `<svg class="toon-speed ${esc(cls)}" viewBox="0 0 200 120" aria-hidden="true" focusable="false" preserveAspectRatio="none"><g stroke="#ff94c8" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke">${[8, 26, 44, 62, 80, 98, 116].map((y, i) => `<line class="toon-speed-line" style="--i:${i}" x1="4" y1="${y}" x2="${120 + (i % 3) * 30}" y2="${y}" pathLength="100" vector-effect="non-scaling-stroke"/>`).join('')}</g></svg>`;
+  `<svg class="toon-speed ${esc(cls)}" viewBox="0 0 200 120" aria-hidden="true" focusable="false" preserveAspectRatio="none"><g stroke="#dca994" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke">${[8, 26, 44, 62, 80, 98, 116].map((y, i) => `<line class="toon-speed-line" style="--i:${i}" x1="4" y1="${y}" x2="${120 + (i % 3) * 30}" y2="${y}" pathLength="100" vector-effect="non-scaling-stroke"/>`).join('')}</g></svg>`;
 
 export interface LettersOptions { live?: boolean; flat?: boolean; /** Use the deeper accent, which reads on paper. Default is the fill for the navy ground. */ onPaper?: boolean; cls?: string; size?: number }
 
@@ -289,7 +289,7 @@ export const skipLink = (target = 'main', text = 'Skip to content'): string => {
   return `<a class="toon-skip" href="#${target}">${esc(text)}</a>`;
 };
 
-const TONE_HEX: Record<Tone, string> = { ...HEX, paper: '#eceff3', mist: '#b9bde0' };
+const TONE_HEX: Record<Tone, string> = { ...HEX, paper: '#e9eeee', mist: '#b4cdd2' };
 
 export interface BarSegment {
   value: number;
@@ -482,7 +482,7 @@ export interface PortraitOptions {
   cls?: string;
 }
 
-const BACKDROPS = { slate: { a: '#6d7281', b: '#383c49', dot: 0.22 }, paper: { a: '#f6f8fa', b: '#d3d8e0', dot: 0.4 } } as const;
+const BACKDROPS = { slate: { a: '#6d7281', b: '#383c49', dot: 0.22 }, paper: { a: '#f6f8fa', b: '#d0d9da', dot: 0.4 } } as const;
 
 /**
  * A portrait on a themed vector backdrop. Pass any cut-out of a person (transparent PNG or WebP) and the kit draws a soft
@@ -543,7 +543,7 @@ export const pager = (o: PagerOptions): string => {
 
 // ---- Desk components: delta, scale, meter, tab bar, disclosure and spark. -------------------------------------------------
 
-const INK = '#0a0a1f';
+const INK = '#061a20';
 const num = (n: number): string => String(Number(n.toFixed(2)) + 0); // trims float noise, and "-0" becomes "0"
 
 /** A number the helper can draw: it throws on NaN and on infinity, and on a value outside `lo`..`hi` unless `clamp` is set. */
@@ -816,7 +816,7 @@ export const spark = (values: number[], o: SparkOptions): string => {
   const [lx, ly] = pts.at(-1)!;
   const last = `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3" fill="${HEX[accent]}" stroke="${INK}" stroke-width="1.5"/>`;
   const ty = o.target === undefined ? undefined : y(bound('spark', 'target', o.target, min, max, o.clamp)).toFixed(1);
-  const base = ty === undefined ? '' : `<line class="toon-spark-target" x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="#4a4d78" stroke-width="1" stroke-dasharray="3 3"/>`;
+  const base = ty === undefined ? '' : `<line class="toon-spark-target" x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="#3f5a61" stroke-width="1" stroke-dasharray="3 3"/>`;
   const label = `${o.label}. Trend from ${num(vs[0]!)} to ${num(vs.at(-1)!)} over ${vs.length} readings`;
   return `<svg class="toon-spark toon-spark-${size}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}" focusable="false">${base}${line}${dots}${last}</svg>`;
 };

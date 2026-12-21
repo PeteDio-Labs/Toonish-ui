@@ -1140,15 +1140,15 @@
 }
 
 /* Skip link: off screen until it takes focus, then a button-shaped pill at the top left. */
-.toon-skip { position: absolute; left: 0.5rem; top: 0.5rem; z-index: 100; transform: translateY(-200%); border: 2px solid #0a0a1f; border-radius: 9999px; background: #ff94c8; padding: 0.75rem 1.25rem; font-weight: 700; color: #0a0a1f; text-decoration: none; }
+.toon-skip { position: absolute; left: 0.5rem; top: 0.5rem; z-index: 100; transform: translateY(-200%); border: 2px solid #061a20; border-radius: 9999px; background: #dca994; padding: 0.75rem 1.25rem; font-weight: 700; color: #061a20; text-decoration: none; }
 .toon-skip:focus { transform: none; }
 
 /* Accessibility. A component that throws its own hard shadow keeps it on focus and adds the ink ring ahead of it, so the
    two-tone focus ring above still shows. */
-.toon-btn:focus-visible { box-shadow: 0 0 0 2px #0a0a1f, 4px 4px 0 var(--toon-shadow); }
-.toon-pager-link:focus-visible { box-shadow: 0 0 0 2px #0a0a1f, 4px 4px 0 var(--toon-shadow); }
+.toon-btn:focus-visible { box-shadow: 0 0 0 2px #061a20, 4px 4px 0 var(--toon-shadow); }
+.toon-pager-link:focus-visible { box-shadow: 0 0 0 2px #061a20, 4px 4px 0 var(--toon-shadow); }
 .toon-modal-x:focus-visible { box-shadow: none; }
-.toon-tab[aria-selected="true"]:focus-visible { box-shadow: 0 0 0 2px #0a0a1f, 2px 2px 0 var(--color-toon-blue); }
+.toon-tab[aria-selected="true"]:focus-visible { box-shadow: 0 0 0 2px #061a20, 2px 2px 0 var(--color-toon-blue); }
 /* These two sit on paper, where the yellow outline is too faint and an ink ring merges with the ink border. So the
    outline is ink and stands off the control, and a blue ring fills the gap. */
 .toon-seg-btn:focus-visible { outline: 3px solid var(--color-toon-ink); outline-offset: -6px; }
