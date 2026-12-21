@@ -30,11 +30,11 @@ export const burst = (accent: Accent, cls = ''): string => {
   return `<svg class="toon-burst ${esc(cls)}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><polygon points="${pts.join(' ')}" fill="${HEX[accent]}" stroke="#061a20" stroke-width="5" stroke-linejoin="round"/></svg>`;
 };
 
-/** Speed lines: a fan of yellow strokes behind a panel. Ink would vanish on the navy ground. */
+/** Speed lines: a fan of yellow strokes behind a panel. Ink would vanish on the teal ground. */
 export const speedLines = (cls = ''): string =>
   `<svg class="toon-speed ${esc(cls)}" viewBox="0 0 200 120" aria-hidden="true" focusable="false" preserveAspectRatio="none"><g stroke="#dca994" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke">${[8, 26, 44, 62, 80, 98, 116].map((y, i) => `<line class="toon-speed-line" style="--i:${i}" x1="4" y1="${y}" x2="${120 + (i % 3) * 30}" y2="${y}" pathLength="100" vector-effect="non-scaling-stroke"/>`).join('')}</g></svg>`;
 
-export interface LettersOptions { live?: boolean; flat?: boolean; /** Use the deeper accent, which reads on paper. Default is the fill for the navy ground. */ onPaper?: boolean; cls?: string; size?: number }
+export interface LettersOptions { live?: boolean; flat?: boolean; /** Use the deeper accent, which reads on paper. Default is the fill for the teal ground. */ onPaper?: boolean; cls?: string; size?: number }
 
 /**
  * Display type: a heavy sans in the accent colour. With `live`, the comic face with an ink outline and a short shadow in
@@ -566,7 +566,7 @@ export interface DeltaOptions {
   unit?: string;
   /** Swap the colours for a measure where down is good. The glyph still says which way it moved. */
   invert?: boolean;
-  /** Use the colours that read on the navy ground. The default reads on paper. */
+  /** Use the colours that read on the teal ground. The default reads on paper. */
   ground?: boolean;
 }
 
@@ -1268,7 +1268,7 @@ export const verdict = (o: VerdictOptions): string => {
 export interface ReadoutOptions {
   /** The small label above the text. Default "What was read". */
   label?: string;
-  /** Set it inside a paper surface: the label and rule turn ink. The default is for the navy ground. */
+  /** Set it inside a paper surface: the label and rule turn ink. The default is for the teal ground. */
   onPaper?: boolean;
   cls?: string;
 }

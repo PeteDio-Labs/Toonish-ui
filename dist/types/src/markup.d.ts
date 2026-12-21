@@ -9,11 +9,11 @@ export declare const PAIR: Record<Accent, Accent>;
 export declare const BADGE: Record<Accent, string>;
 /** A comic starburst, drawn once per accent: the shape behind a hero word or a figure. */
 export declare const burst: (accent: Accent, cls?: string) => string;
-/** Speed lines: a fan of yellow strokes behind a panel. Ink would vanish on the navy ground. */
+/** Speed lines: a fan of yellow strokes behind a panel. Ink would vanish on the teal ground. */
 export declare const speedLines: (cls?: string) => string;
 export interface LettersOptions {
     live?: boolean;
-    flat?: boolean; /** Use the deeper accent, which reads on paper. Default is the fill for the navy ground. */
+    flat?: boolean; /** Use the deeper accent, which reads on paper. Default is the fill for the teal ground. */
     onPaper?: boolean;
     cls?: string;
     size?: number;
@@ -302,7 +302,7 @@ export interface DeltaOptions {
     unit?: string;
     /** Swap the colours for a measure where down is good. The glyph still says which way it moved. */
     invert?: boolean;
-    /** Use the colours that read on the navy ground. The default reads on paper. */
+    /** Use the colours that read on the teal ground. The default reads on paper. */
     ground?: boolean;
 }
 /** A signed change such as "▲ 4", "▼ 32" or "· 0". The glyph is visible text, and `aria-label` says it aloud. Direction is never colour alone. */
@@ -648,7 +648,7 @@ export declare const verdict: (o: VerdictOptions) => string;
 export interface ReadoutOptions {
     /** The small label above the text. Default "What was read". */
     label?: string;
-    /** Set it inside a paper surface: the label and rule turn ink. The default is for the navy ground. */
+    /** Set it inside a paper surface: the label and rule turn ink. The default is for the teal ground. */
     onPaper?: boolean;
     cls?: string;
 }

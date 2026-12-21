@@ -63,7 +63,7 @@ A palette dresses one strip of the page, such as a verdict banner. Four exist: i
 
 - `text` is the sentence on the fill. It is 15.2:1 on ink and paper, 7.0:1 on violet and 6.9:1 on blue.
 - `state` is the state word, such as "Needs you". It is red only where red passes: 6.4:1 on ink and 4.6:1 on paper. On violet and blue it is ink, because red fails there.
-- `edge` is the outline that separates the strip from the teal ground. Ink on the ground is 1.2:1, so the ink palette uses mist, which is 9.1:1. The other three fills are 5.9:1 or better against the ground.
+- `edge` is the outline that separates the strip from the teal ground. Ink on the ground is 1.2:1, so the ink palette uses mist, which is 9.1:1. The other three fills are 5.8:1 or better against the ground.
 - `accent` fills large lettering, such as a count in Bangers. It is decoration, so the sentence carries the meaning. Outline it in ink, or in paper on ink.
 - No palette puts red against yellow. The `shadow` is blue, or violet under the blue palette, so it differs from the fill.
 

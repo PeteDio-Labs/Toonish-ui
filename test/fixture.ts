@@ -147,7 +147,7 @@ ${(['paper', 'ink'] as const).map((palette) => `<div class="toon-glances" id="gl
 <div class="toon-glances" id="glances-auto" style="margin:12px 0 20px">${glance({ label: 'Applications', value: '2 of 5', tone: 'blue', detail: 'Follows the device', palette: 'auto', body: ring({ label: 'Applications today', value: 2, total: 5, size: 'sm' }) })}</div>
 </section>
 <section id="viewer3d"><h2 class="toon-heading">3D viewer</h2>
-<div style="margin:12px 0 20px">${viewer3d({ label: 'The lab, from above', model: '/test-model.gltf', still: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%2312404c'/%3E%3Cpath d='M120 240l200-90 200 90-200 90z' fill='%236fa6dc' stroke='%23061a20' stroke-width='6'/%3E%3C/svg%3E", alt: 'A flat blue slab on a navy stage, standing for the lab.', summary: 'One slab stands for the lab. It sits on a grid floor, and nothing else is in the scene.', width: 640, height: 360 })}</div>
+<div style="margin:12px 0 20px">${viewer3d({ label: 'The lab, from above', model: '/test-model.gltf', still: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%2312404c'/%3E%3Cpath d='M120 240l200-90 200 90-200 90z' fill='%236fa6dc' stroke='%23061a20' stroke-width='6'/%3E%3C/svg%3E", alt: 'A flat blue slab on a teal stage, standing for the lab.', summary: 'One slab stands for the lab. It sits on a grid floor, and nothing else is in the scene.', width: 640, height: 360 })}</div>
 </section>
 <section id="tabs-demo"><h2 class="toon-heading">Tabs</h2>
 ${tabpanel('tab-board', '<p>Board panel.</p>')}${tabpanel('tab-brief', '<p>Brief panel.</p>')}${tabpanel('tab-record', '<p>Record panel.</p>')}

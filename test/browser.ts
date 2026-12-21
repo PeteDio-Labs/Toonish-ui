@@ -90,7 +90,7 @@ try {
     eq(await style('.toon-btn', 'color'), 'rgb(6, 26, 32)', `${name}: .toon-btn text is ink`);
     eq(await style('.toon-card', 'border-top-width'), '2px', `${name}: .toon-card draws its border`);
     eq(await style('.toon-card', 'background-color'), 'rgb(233, 238, 238)', `${name}: .toon-card fill is paper`);
-    eq(await style('body', 'background-color'), 'rgb(10, 42, 51)', `${name}: body is the navy ground`);
+    eq(await style('body', 'background-color'), 'rgb(10, 42, 51)', `${name}: body is the teal ground`);
     eq(await style('.toon-btn', 'font-family'), '"IBM Plex Sans", system-ui, sans-serif', `${name}: .toon-btn uses the body family`);
 
     // Nothing may widen the page: a phone browser stretches its layout viewport to fit any overflow.
@@ -478,7 +478,7 @@ try {
     for (const v of res.violations) check(false, `a11y ${name}: ${v.id} (${v.nodes.length}): ${v.help}; first ${v.nodes[0].target.join(' ')}: ${v.nodes[0].any[0]?.message ?? ''}`);
     await p.keyboard.press('Tab'); // before any focus() call moves the starting point
     eq(await p.evaluate(() => document.activeElement?.className), 'toon-skip', `a11y ${name}: the skip link is the first tab stop`);
-    // The focus ring: every tabbable element shows an ink ring or an ink outline, so it keeps 3:1 on paper and the navy ground.
+    // The focus ring: every tabbable element shows an ink ring or an ink outline, so it keeps 3:1 on paper and the teal ground.
     const rings = await p.evaluate(async () => {
       const out: string[] = []; let n = 0;
       for (const el of [...document.querySelectorAll<HTMLElement>('a[href],button,summary')]) {

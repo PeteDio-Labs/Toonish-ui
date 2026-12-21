@@ -2,7 +2,7 @@
   "$description": "Toonish design tokens in the W3C Design Tokens format (2025.10). Structure comes from the PeteDio house tokens; colour is the deliberate break from that set. Every fill carries ink text, which keeps contrast at 5.1:1 or better.",
   "color": {
     "$type": "color",
-    "ground": { "$value": "#0a2a33", "$description": "Page background, deep navy." },
+    "ground": { "$value": "#0a2a33", "$description": "Page background, deep teal." },
     "ink": { "$value": "#061a20", "$description": "Outlines, and text on every fill." },
     "paper": { "$value": "#e9eeee", "$description": "Panels and bubbles; text on the ground." },
     "blue": { "$value": "#6fa6dc" },
@@ -22,7 +22,7 @@
   "palette": {
     "$type": "color",
     "$description": "Four ways to dress one strip of the page, such as a verdict banner. Each has six roles: fill, text on the fill, the state word, the edge, the hard shadow and the lettering accent. Every text pair meets WCAG 2.2 AA, and test/tokens.test.ts asserts it. The names are roles, so a page asks for palette.ink-fill and never for a hex.",
-    "ink-fill": { "$value": "{color.ink}", "$description": "Ink palette: a dark strip. Its edge is mist, because ink on the navy ground is 1.09:1." },
+    "ink-fill": { "$value": "{color.ink}", "$description": "Ink palette: a dark strip. Its edge is mist, because ink on the teal ground is 1.09:1." },
     "ink-text": { "$value": "{color.paper}", "$description": "16.9:1 on the ink fill." },
     "ink-state": { "$value": "{color.red}", "$description": "The state word on ink: 5.9:1." },
     "ink-edge": { "$value": "{color.mist}", "$description": "9.7:1 against the ground." },
