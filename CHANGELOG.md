@@ -5,6 +5,10 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The bundled IBM Plex Mono semibold font file is refreshed from `@fontsource/ibm-plex-mono` 5.3.2. Build tools moved up: `axe-core` 4.14.1, `playwright-core` 1.66.1 and `@types/bun` 1.4.5.
+
 ## [0.8.11] - 2026-12-21
 
 ### Fixed
