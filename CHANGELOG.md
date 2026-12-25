@@ -5,6 +5,8 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.12] - 2026-12-25
+
 ### Fixed
 
 - A screen reader reads `letters()` as words. Before, a browser named a heading such as "All of it" letter by letter. The letters are `aria-hidden` and a `toon-type-sr` span carries the text. The shared modal reads that span for its title.
