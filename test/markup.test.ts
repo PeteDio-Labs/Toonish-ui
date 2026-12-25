@@ -15,6 +15,11 @@ test('letters wraps each character in a span and escapes it', () => {
   expect(html).not.toContain('<b');
 });
 
+test('letters gives a screen reader the words and hides the letters', () => {
+  const html = letters('All of <it>', 'blue');
+  expect(html).toContain('<span class="toon-type-sr sr-only">All of &lt;it&gt;</span><span aria-hidden="true">');
+});
+
 test('letters adds the comic and flat modifiers and a size only when asked', () => {
   expect(letters('x', 'red', { live: true })).toContain('toon-type-comic');
   expect(letters('x', 'red', { flat: true })).toContain('toon-type-flat');

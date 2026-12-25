@@ -45,7 +45,7 @@ const server = Bun.serve({
     // A page the shared modal fetches. The query string must reach the server; the inline handler must be dropped.
     if (pathname === '/page') {
       requests.push(pathname + new URL(req.url).search);
-      return new Response('<!doctype html><article><h1>Fetched page</h1><p>Body</p><img src="data:," onerror="window.__xss=1"><a href="javascript:window.__xss=2">x</a></article>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+      return new Response('<!doctype html><article><h1><span class="toon-type-sr">Fetched page</span><span aria-hidden="true">Fetched page</span></h1><p>Body</p><img src="data:," onerror="window.__xss=1"><a href="javascript:window.__xss=2">x</a></article>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
     }
     if (pathname === '/test-model.gltf') return new Response(JSON.stringify(cubeGltf), { headers: { 'content-type': 'model/gltf+json' } });
     if (pathname === '/broken-model.gltf') return new Response('not a model', { status: 200, headers: { 'content-type': 'model/gltf+json' } });
@@ -275,6 +275,7 @@ try {
     await page.click('#more');
     await settled(() => document.getElementById('toon-modal-title')?.textContent === 'Fetched page');
     eq(await page.$eval('#toon-modal-title', (h) => h.textContent), 'Fetched page', `${name}: shared modal shows the fetched title`);
+    eq(await page.$eval('dialog.toon-modal[open] .toon-modal-body[role="region"]', (b) => `${(b as HTMLElement).tabIndex}|${b.getAttribute('aria-labelledby')}`), '0|toon-modal-title', `${name}: the shared modal body takes focus and has a name`);
     eq(requests.includes('/page?v=2'), true, `${name}: the query string reaches the server (${requests.join(', ')})`);
     eq(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss === undefined && !document.querySelector('.toon-modal-body [onerror]') && !document.querySelector('.toon-modal-body [href^="javascript:"]')), true, `${name}: fetched markup loses inline handlers and javascript: links`);
     eq(await page.$eval('.toon-modal-body a.toon-link[href^="/page"]', (a) => a.getAttribute('href')), '/page?v=2', `${name}: "Open as a full page" keeps the query string`);
@@ -410,12 +411,12 @@ try {
     // The pager stacks on a phone, and each link is at least a 44 px target with its arrow on the outer side.
     const pg = await p.evaluate(() => {
       const [a, b] = [...document.querySelectorAll<HTMLElement>('.pager-demo .toon-pager-link')].map((l) => ({ r: l.getBoundingClientRect(), ar: l.querySelector('.toon-pager-arrow')!.getBoundingClientRect(), t: l.querySelector('.toon-pager-title')!.getBoundingClientRect(), lh: parseFloat(getComputedStyle(l.querySelector('.toon-pager-title')!).lineHeight) }));
-      return { stacked: b!.r.top >= a!.r.bottom, minH: Math.min(a!.r.height, b!.r.height), prevArrowLeft: a!.ar.left < a!.t.left, nextArrowRight: b!.ar.right > b!.t.right, lines: Math.round(b!.t.height / b!.lh) };
+      return { stacked: b!.r.top >= a!.r.bottom, minH: Math.min(a!.r.height, b!.r.height), prevArrowLeft: a!.ar.left < a!.t.left, nextArrowRight: b!.ar.right > b!.t.right, cut: [...document.querySelectorAll<HTMLElement>('.pager-demo .toon-pager-title')].filter((t) => t.scrollHeight > t.clientHeight + 1).length, lines: Math.round(b!.t.height / b!.lh) };
     });
     eq(pg.stacked, true, 'pager 390: the two links stack');
     eq(pg.minH >= 44, true, `pager 390: each link is at least 44 px tall (${pg.minH})`);
     eq(pg.prevArrowLeft && pg.nextArrowRight, true, 'pager 390: the previous arrow sits left of its text and the next arrow right of its text');
-    eq(pg.lines <= 2, true, `pager 390: a long title is cut at two lines (${pg.lines})`);
+    eq(pg.cut === 0 && pg.lines > 2, true, `pager 390: a long title wraps in full and nothing is cut (${pg.lines} lines, ${pg.cut} cut)`);
     const sep = await p.$eval('.pager-demo .toon-pager-sep', (e) => { const r = e.getBoundingClientRect(); return r.width <= 1 && r.height <= 1; });
     eq(sep, true, 'pager 390: the separator between direction and title is hidden from sight');
     const stale = await p.$$eval('#deck-demo .toon-deck-card', (cs) => cs.filter((c) => (c as HTMLElement).style.getPropertyValue('--dx') !== '').length);

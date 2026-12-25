@@ -548,7 +548,12 @@ export function initToonish(root: Document = document): void {
     x.type = 'button';
     x.dataset.toonModalClose = '';
     head.append(title, x);
-    box.append(head, el('div', 'toon-modal-body'));
+    // The body scrolls, so it takes focus and a name: the arrow keys read a long page without hunting for a link.
+    const scroller = el('div', 'toon-modal-body');
+    scroller.tabIndex = 0;
+    scroller.setAttribute('role', 'region');
+    scroller.setAttribute('aria-labelledby', 'toon-modal-title');
+    box.append(head, scroller);
     d.append(box);
     root.body.append(d);
     return (shared = d);
@@ -564,7 +569,10 @@ export function initToonish(root: Document = document): void {
       const article = doc.querySelector('article');
       const h1 = article?.querySelector('h1');
       if (!article || !h1) throw new Error('no article');
-      cache.set(key, { title: (h1.textContent ?? '').trim(), nodes: [...article.children].filter((n) => n !== h1) });
+      // Lettered headings carry their words twice, once for the eye. Read the copy a screen reader reads.
+      const words = h1.cloneNode(true) as Element;
+      words.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+      cache.set(key, { title: (words.textContent ?? '').trim(), nodes: [...article.children].filter((n) => n !== h1) });
     }
     const page = cache.get(key)!;
     const d = sharedDialog();

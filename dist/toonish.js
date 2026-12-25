@@ -555,7 +555,11 @@
       x.type = "button";
       x.dataset.toonModalClose = "";
       head.append(title, x);
-      box.append(head, el("div", "toon-modal-body"));
+      const scroller = el("div", "toon-modal-body");
+      scroller.tabIndex = 0;
+      scroller.setAttribute("role", "region");
+      scroller.setAttribute("aria-labelledby", "toon-modal-title");
+      box.append(head, scroller);
       d.append(box);
       root.body.append(d);
       return shared = d;
@@ -574,7 +578,9 @@
         const h1 = article?.querySelector("h1");
         if (!article || !h1)
           throw new Error("no article");
-        cache.set(key, { title: (h1.textContent ?? "").trim(), nodes: [...article.children].filter((n) => n !== h1) });
+        const words = h1.cloneNode(true);
+        words.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+        cache.set(key, { title: (words.textContent ?? "").trim(), nodes: [...article.children].filter((n) => n !== h1) });
       }
       const page = cache.get(key);
       const d = sharedDialog();

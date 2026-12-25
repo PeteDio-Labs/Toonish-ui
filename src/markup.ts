@@ -39,14 +39,15 @@ export interface LettersOptions { live?: boolean; flat?: boolean; /** Use the de
 /**
  * Display type: a heavy sans in the accent colour. With `live`, the comic face with an ink outline and a short shadow in
  * the paired colour, for the logo and the hero. Each letter is its own span, so the kit's CSS can tilt them in turn.
- * The text stays real text, so readers and search see it as written.
+ * The letters are hidden from assistive technology, because a browser reads a span per letter as separate letters.
+ * A visually hidden span carries the text as written, so a screen reader and search get words.
  */
 export const letters = (text: string, accent: Accent = 'blue', opts: LettersOptions = {}): string => {
   accentOf(accent);
-  return `<span class="toon-type${opts.live ? ' toon-type-comic' : ''}${opts.flat ? ' toon-type-flat' : ''} ${esc(opts.cls ?? '')}" style="--toon-fill:${(opts.onPaper ? HEX_TEXT : HEX)[accent]}; --toon-shade:${HEX[PAIR[accent]]}${opts.size !== undefined ? `; font-size:${Number(opts.size)}px` : ''}">${text
+  return `<span class="toon-type${opts.live ? ' toon-type-comic' : ''}${opts.flat ? ' toon-type-flat' : ''} ${esc(opts.cls ?? '')}" style="--toon-fill:${(opts.onPaper ? HEX_TEXT : HEX)[accent]}; --toon-shade:${HEX[PAIR[accent]]}${opts.size !== undefined ? `; font-size:${Number(opts.size)}px` : ''}"><span class="toon-type-sr sr-only">${esc(text)}</span><span aria-hidden="true">${text
     .split(' ')
     .map((word) => `<span class="toon-word">${[...word].map((c) => `<span>${esc(c)}</span>`).join('')}</span>`)
-    .join(' ')}</span>`;
+    .join(' ')}</span></span>`;
 };
 
 /**
