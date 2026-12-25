@@ -115,6 +115,8 @@
   /* A word never breaks between its letters; the line may break between words. */
   .toon-word { display: inline-block; white-space: nowrap; }
   .toon-type .toon-word > span { display: inline-block; }
+  /* The text a screen reader reads in place of the letters. Not selectable, so a copy takes the words once. */
+  .toon-type-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; user-select: none; }
   .toon-type-comic {
     @apply font-comic font-normal tracking-wide;
     -webkit-text-stroke: .05em var(--color-toon-ink);
@@ -568,7 +570,7 @@
   .toon-pager-sep { @apply sr-only; }
   .toon-pager-title {
     @apply block text-footnote leading-snug;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    overflow-wrap: anywhere;
   }
   @media (hover: hover) {
     .toon-pager-link:hover { @apply -translate-y-0.5; box-shadow: 6px 6px 0 var(--toon-shadow); }
@@ -1160,6 +1162,11 @@
   :focus-visible { outline: 3px solid Highlight; box-shadow: none; }
   .toon-btn:focus-visible, .toon-pager-link:focus-visible { box-shadow: none; }
   .toon-sfx, .toon-type-comic { text-shadow: none; -webkit-text-stroke: 0; }
+  /* The system colours drop fills, so the current page and a pressed button keep a mark of their own. */
+  .toon-nav a[aria-current], .toon-nav button[aria-pressed="true"], .toon-motion[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; outline: 2px solid CanvasText; outline-offset: -4px; }
+  .toon-nav :focus-visible, .toon-motion:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  /* A burst behind a word gets a text backplate cut into it, so it goes. It is decoration. */
+  .toon-burst-hero { display: none; }
 }
 
 /* Motion off. The system preference turns it off unless the visitor switched it on (data-motion="on"), and the switch

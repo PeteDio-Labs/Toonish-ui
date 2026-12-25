@@ -5,6 +5,13 @@ and the project uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- A screen reader reads `letters()` as words. Before, a browser named a heading such as "All of it" letter by letter. The letters are `aria-hidden` and a `toon-type-sr` span carries the text. The shared modal reads that span for its title.
+- The `toon-pager-title` text wraps in full. A two-line clamp cut it, and cut more with wider text spacing (WCAG 1.4.12).
+- The shared modal's body takes focus and has a name, so the arrow keys scroll it (WCAG 2.1.1).
+- Under forced colours, the current page and a pressed button keep a visible mark, and the hero burst no longer cuts into the word in front of it.
+
 ### Changed
 
 - The bundled IBM Plex Mono semibold font file is refreshed from `@fontsource/ibm-plex-mono` 5.3.2. Build tools moved up: `axe-core` 4.14.1, `playwright-core` 1.66.1 and `@types/bun` 1.4.5.

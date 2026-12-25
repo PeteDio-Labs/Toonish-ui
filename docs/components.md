@@ -18,8 +18,8 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 | `toon-link` | `<a href>` | Its text | `Enter` | Takes the surface's text colour. Link text says where it goes. |
 | `toon-skip` | `<a href="#main">` | Its text | `Enter` | First tab stop. Hidden until focused. |
 | `toon-nav` | `<nav aria-label>` of links, or a `role="group"` of buttons | Required label | `Tab`, `Enter` | The current page carries `aria-current="page"`. A toggle group carries `aria-pressed`. Pills are 44 px tall. |
-| `toon-pager` | `<nav aria-label>` | Required label | `Tab`, `Enter` | The arrow is `aria-hidden`; the direction and title are text. |
-| `toon-modal` | Native `<dialog aria-modal aria-labelledby>` | The title | `Esc` closes, focus is trapped, focus returns to the opener | Needs a visible `Close` button, which is 44 px tall. A `toon-heading` in `toon-modal-head` is ink, because yellow on the blue bar is 1.96:1. |
+| `toon-pager` | `<nav aria-label>` | Required label | `Tab`, `Enter` | The arrow is `aria-hidden`; the direction and title are text. A title wraps in full and is never cut. |
+| `toon-modal` | Native `<dialog aria-modal aria-labelledby>` | The title | `Esc` closes, focus is trapped, focus returns to the opener | Needs a visible `Close` button, which is 44 px tall. A `toon-modal-body` that scrolls needs `tabindex="0"`, `role="region"` and a name; the shared modal sets them. A `toon-heading` in `toon-modal-head` is ink, because yellow on the blue bar is 1.96:1. |
 | `toon-deck` | `role="group" aria-roledescription="carousel"` of `role="group" aria-roledescription="slide"` cards, labelled `n of m` | Required label | `Tab` to the buttons, `ArrowLeft` and `ArrowRight` flip | Cards below the top are `inert`. The counter is a polite live region. A swipe is never the only way: the buttons flip. |
 | `toon-strip` | `<ul role="list" aria-label>` | Optional label | A linked cell is a link | The figure reads as text, with a space before its label. |
 | `toon-steps` | `<ol role="list" aria-label>` | Optional label | None | The number and arrow are `aria-hidden`; the list gives the order. |
@@ -66,7 +66,7 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 
 **Focus ring.** The ring is two-tone, an ink ring against the element and a yellow ring outside it, so it keeps 3:1 on paper and on the ground. A component that throws its own shadow repeats the ink ring ahead of it. Do not remove the outline.
 
-**Forced colours.** Under `forced-colors: active`, shadows and outlined lettering drop away and the focus ring is the system `Highlight`.
+**Forced colours.** Under `forced-colors: active`, shadows and outlined lettering drop away and the focus ring is the system `Highlight`. The current page, a pressed `toon-nav` button and the motion switch gain an underline and an outline. The burst behind the hero word is hidden.
 
 ### Check a component
 
@@ -85,7 +85,7 @@ Applies to every component: the text and the focus ring meet WCAG 2.2 AA, target
 
 ### Type
 
-- `toon-type`, `toon-type-comic`, `toon-type-flat`, `toon-word`: display lettering. Helper: `letters(text, accent, { live, flat, onPaper, cls, size })`. Each letter is its own span. Plain `toon-type` is the heavy sans. `live` adds `toon-type-comic`: the Bangers face with an ink outline and a paired shadow, tilting and bobbing in turn. `onPaper` uses the deeper `-text` accent, for lettering on a paper panel. The text stays real text.
+- `toon-type`, `toon-type-comic`, `toon-type-flat`, `toon-word`: display lettering. Helper: `letters(text, accent, { live, flat, onPaper, cls, size })`. Each letter is its own span, and the letters are `aria-hidden`. A `toon-type-sr` span carries the text, because a browser reads a span per letter as separate letters. Plain `toon-type` is the heavy sans. `live` adds `toon-type-comic`: the Bangers face with an ink outline and a paired shadow, tilting and bobbing in turn. `onPaper` uses the deeper `-text` accent, for lettering on a paper panel.
 - `figure(value, accent, max, avail)` lays a number out as flat display type that shrinks to fit a card. It uses the `-text` accents, which read on paper; the fill accents do not (see [Tokens](tokens.md#colour)). `fitSize(value, max, avail)` returns that size in px.
 - `toon-heading` and `toon-heading-xl` are section headings. `toon-link` is an inked link. It takes the text colour of its surface (`color: inherit`), so it reads on both paper and the ground.
 - `toon-caption` is a caption box in the mono face.

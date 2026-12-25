@@ -569,7 +569,11 @@ function initToonish(root = document) {
     x.type = "button";
     x.dataset.toonModalClose = "";
     head.append(title, x);
-    box.append(head, el("div", "toon-modal-body"));
+    const scroller = el("div", "toon-modal-body");
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region");
+    scroller.setAttribute("aria-labelledby", "toon-modal-title");
+    box.append(head, scroller);
     d.append(box);
     root.body.append(d);
     return shared = d;
@@ -588,7 +592,9 @@ function initToonish(root = document) {
       const h1 = article?.querySelector("h1");
       if (!article || !h1)
         throw new Error("no article");
-      cache.set(key, { title: (h1.textContent ?? "").trim(), nodes: [...article.children].filter((n) => n !== h1) });
+      const words = h1.cloneNode(true);
+      words.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+      cache.set(key, { title: (words.textContent ?? "").trim(), nodes: [...article.children].filter((n) => n !== h1) });
     }
     const page = cache.get(key);
     const d = sharedDialog();
@@ -652,7 +658,7 @@ var burst = (accent, cls = "") => {
 var speedLines = (cls = "") => `<svg class="toon-speed ${esc(cls)}" viewBox="0 0 200 120" aria-hidden="true" focusable="false" preserveAspectRatio="none"><g stroke="#dca994" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke">${[8, 26, 44, 62, 80, 98, 116].map((y, i) => `<line class="toon-speed-line" style="--i:${i}" x1="4" y1="${y}" x2="${120 + i % 3 * 30}" y2="${y}" pathLength="100" vector-effect="non-scaling-stroke"/>`).join("")}</g></svg>`;
 var letters = (text, accent = "blue", opts = {}) => {
   accentOf(accent);
-  return `<span class="toon-type${opts.live ? " toon-type-comic" : ""}${opts.flat ? " toon-type-flat" : ""} ${esc(opts.cls ?? "")}" style="--toon-fill:${(opts.onPaper ? HEX_TEXT : HEX)[accent]}; --toon-shade:${HEX[PAIR[accent]]}${opts.size !== undefined ? `; font-size:${Number(opts.size)}px` : ""}">${text.split(" ").map((word) => `<span class="toon-word">${[...word].map((c) => `<span>${esc(c)}</span>`).join("")}</span>`).join(" ")}</span>`;
+  return `<span class="toon-type${opts.live ? " toon-type-comic" : ""}${opts.flat ? " toon-type-flat" : ""} ${esc(opts.cls ?? "")}" style="--toon-fill:${(opts.onPaper ? HEX_TEXT : HEX)[accent]}; --toon-shade:${HEX[PAIR[accent]]}${opts.size !== undefined ? `; font-size:${Number(opts.size)}px` : ""}"><span class="toon-type-sr">${esc(text)}</span><span aria-hidden="true">${text.split(" ").map((word) => `<span class="toon-word">${[...word].map((c) => `<span>${esc(c)}</span>`).join("")}</span>`).join(" ")}</span></span>`;
 };
 var fitSize = (value, max, avail) => {
   const longest = Math.max(...value.split(" ").map((w) => w.length), 1);

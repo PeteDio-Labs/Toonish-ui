@@ -21,7 +21,8 @@ export interface LettersOptions {
 /**
  * Display type: a heavy sans in the accent colour. With `live`, the comic face with an ink outline and a short shadow in
  * the paired colour, for the logo and the hero. Each letter is its own span, so the kit's CSS can tilt them in turn.
- * The text stays real text, so readers and search see it as written.
+ * The letters are hidden from assistive technology, because a browser reads a span per letter as separate letters.
+ * A visually hidden span carries the text as written, so a screen reader and search get words.
  */
 export declare const letters: (text: string, accent?: Accent, opts?: LettersOptions) => string;
 /**
