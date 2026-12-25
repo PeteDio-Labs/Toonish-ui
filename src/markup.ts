@@ -44,7 +44,7 @@ export interface LettersOptions { live?: boolean; flat?: boolean; /** Use the de
  */
 export const letters = (text: string, accent: Accent = 'blue', opts: LettersOptions = {}): string => {
   accentOf(accent);
-  return `<span class="toon-type${opts.live ? ' toon-type-comic' : ''}${opts.flat ? ' toon-type-flat' : ''} ${esc(opts.cls ?? '')}" style="--toon-fill:${(opts.onPaper ? HEX_TEXT : HEX)[accent]}; --toon-shade:${HEX[PAIR[accent]]}${opts.size !== undefined ? `; font-size:${Number(opts.size)}px` : ''}"><span class="toon-type-sr">${esc(text)}</span><span aria-hidden="true">${text
+  return `<span class="toon-type${opts.live ? ' toon-type-comic' : ''}${opts.flat ? ' toon-type-flat' : ''} ${esc(opts.cls ?? '')}" style="--toon-fill:${(opts.onPaper ? HEX_TEXT : HEX)[accent]}; --toon-shade:${HEX[PAIR[accent]]}${opts.size !== undefined ? `; font-size:${Number(opts.size)}px` : ''}"><span class="toon-type-sr sr-only">${esc(text)}</span><span aria-hidden="true">${text
     .split(' ')
     .map((word) => `<span class="toon-word">${[...word].map((c) => `<span>${esc(c)}</span>`).join('')}</span>`)
     .join(' ')}</span></span>`;

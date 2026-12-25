@@ -324,6 +324,8 @@
   /* The title sits on the blue bar. `toon-heading` is yellow for the teal ground, and yellow on blue is 1.96:1, so the bar sets ink. */
   .toon-modal-head .toon-heading { @apply text-toon-ink; }
   .toon-modal-body { @apply overflow-y-auto px-s6 py-s5; overscroll-behavior: contain; }
+  /* Inset: the box clips its overflow, so an outside ring would not show. */
+  .toon-modal-body:focus-visible { outline: 3px solid var(--color-toon-ink); outline-offset: -3px; box-shadow: none; }
   /* A compact close button: the kit's button, smaller, with a short shadow. */
   /* Quiet close button: an off-white pill with a thin ink border, no shadow and no lift. The dialog focuses it on open,
      so its focus ring is a thin ink line, which reads on both the blue header and the off-white body. */
@@ -1162,9 +1164,11 @@
   :focus-visible { outline: 3px solid Highlight; box-shadow: none; }
   .toon-btn:focus-visible, .toon-pager-link:focus-visible { box-shadow: none; }
   .toon-sfx, .toon-type-comic { text-shadow: none; -webkit-text-stroke: 0; }
+  .toon-modal-body:focus-visible { outline-color: Highlight; }
   /* The system colours drop fills, so the current page and a pressed button keep a mark of their own. */
   .toon-nav a[aria-current], .toon-nav button[aria-pressed="true"], .toon-motion[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; outline: 2px solid CanvasText; outline-offset: -4px; }
-  .toon-nav :focus-visible, .toon-motion:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  /* These outrank the marks above, so focus still shows on the current page and on a pressed button. */
+  .toon-nav a:focus-visible, .toon-nav a[aria-current]:focus-visible, .toon-nav button:focus-visible, .toon-nav button[aria-pressed="true"]:focus-visible, .toon-motion:focus-visible, .toon-motion[aria-pressed="true"]:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
   /* A burst behind a word gets a text backplate cut into it, so it goes. It is decoration. */
   .toon-burst-hero { display: none; }
 }

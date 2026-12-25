@@ -1202,6 +1202,11 @@
     padding-block: var(--spacing-s5);
     overscroll-behavior: contain;
   }
+  .toon-modal-body:focus-visible {
+    outline: 3px solid var(--color-toon-ink);
+    outline-offset: -3px;
+    box-shadow: none;
+  }
   .toon-modal-x {
     display: inline-flex;
     min-height: 2.75rem;
@@ -4279,6 +4284,9 @@
     text-shadow: none;
     -webkit-text-stroke: 0;
   }
+  .toon-modal-body:focus-visible {
+    outline-color: Highlight;
+  }
   .toon-nav a[aria-current], .toon-nav button[aria-pressed="true"], .toon-motion[aria-pressed="true"] {
     text-decoration: underline;
     text-decoration-thickness: 3px;
@@ -4286,7 +4294,7 @@
     outline: 2px solid CanvasText;
     outline-offset: -4px;
   }
-  .toon-nav :focus-visible, .toon-motion:focus-visible {
+  .toon-nav a:focus-visible, .toon-nav a[aria-current]:focus-visible, .toon-nav button:focus-visible, .toon-nav button[aria-pressed="true"]:focus-visible, .toon-motion:focus-visible, .toon-motion[aria-pressed="true"]:focus-visible {
     outline: 3px solid Highlight;
     outline-offset: 2px;
   }
