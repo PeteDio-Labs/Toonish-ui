@@ -2,9 +2,9 @@
   "name": "toonish-ui",
   "version": "0.8.12",
   "devDependencies": {
-    "@fontsource/bangers": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/bangers": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
     "@tailwindcss/cli": "4.3.5",
     "@types/bun": "~1.4.5",
     "@types/three": "0.185.0",
